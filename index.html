@@ -1,331 +1,517 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport"
 content="width=device-width,initial-scale=1,user-scalable=no">
-<title>SHADOW CITY</title>
+<title>Shadow City Empire</title>
+
 <style>
 *{box-sizing:border-box;user-select:none}
-body{margin:0;background:#080d17;color:white;
-font-family:Arial,sans-serif;overflow:hidden;touch-action:none}
+body{
+ margin:0;overflow:hidden;background:#101524;
+ color:white;font-family:Arial;touch-action:none
+}
 canvas{display:block}
-#hud{position:fixed;top:12px;left:12px;
-background:#080e20df;padding:13px;border-radius:14px;
-border-left:4px solid #00ffb3;font-size:14px;
-max-width:75%;pointer-events:none}
-#title{color:#00ffb3;font-size:20px;font-weight:900}
-#mission{color:#ffd447;margin-top:7px}
-#stats{margin-top:7px}
-#controls{position:fixed;bottom:20px;left:18px;
-display:grid;grid-template-columns:65px 65px 65px;
-gap:5px}
-button{background:#17243dcc;border:1px solid #ffffff55;
-border-radius:18px;color:white;font-size:27px;
-height:62px;touch-action:none}
-button:active{background:#00ba83}
-#boost{position:fixed;right:22px;bottom:35px;
-width:90px;height:90px;border-radius:50%;
-background:#ff542dcc;font-size:17px;font-weight:bold}
-#screen{position:fixed;inset:0;background:#050a16e8;
-display:flex;align-items:center;justify-content:center;
-flex-direction:column;text-align:center;padding:20px;z-index:5}
-h1{font-size:48px;margin:10px;color:#00ffb3;
-text-shadow:0 0 25px #00ffb366}
-#start{background:#00d69a;color:#041b17;font-weight:bold;
-width:230px;font-size:21px;margin-top:20px}
-p{color:#c3d2e9;line-height:1.6}
+#hud{
+ position:fixed;top:15px;left:15px;
+ background:#091122df;padding:15px;
+ border-radius:14px;border-left:4px solid #00ffbb;
+ pointer-events:none;max-width:85%
+}
+#brand{font-size:20px;font-weight:900;color:#00ffbb}
+#mission{color:#ffcf45;margin:8px 0}
+#speed{
+ position:fixed;bottom:155px;right:22px;
+ font-size:24px;font-weight:bold;
+ text-shadow:0 2px 6px black
+}
+button{
+ background:#101b35bb;color:white;
+ border:2px solid #ffffff66;border-radius:50%;
+ width:70px;height:70px;font-size:26px;
+ touch-action:none
+}
+button:active{background:#00bd89}
+#steer{position:fixed;bottom:30px;left:15px}
+#pedals{position:fixed;bottom:25px;right:15px}
+#gas{background:#00a473cc}
+#brake{background:#b33030cc}
+#intro{
+ position:fixed;inset:0;background:#07101de8;
+ display:flex;align-items:center;justify-content:center;
+ flex-direction:column;text-align:center;z-index:10
+}
+h1{font-size:44px;color:#00ffbb;margin:12px}
+#start{
+ width:220px;border-radius:15px;
+ background:#00ca92;font-size:22px;font-weight:bold
+}
+#arrow{
+ position:fixed;top:25px;right:28px;
+ font-size:47px;color:#ffd342;
+ text-shadow:0 0 12px #ffbb00
+}
 </style>
 </head>
 <body>
-<canvas id="game"></canvas>
+
 <div id="hud">
-<div id="title">SHADOW CITY</div>
-<div id="mission"></div>
-<div id="stats"></div>
+ <div id="brand">SHADOW CITY</div>
+ <div id="mission">Midnight Thunder</div>
+ <div id="info">$0</div>
 </div>
 
-<div id="controls">
-<span></span><button data-k="up">▲</button><span></span>
-<button data-k="left">◀</button>
-<button data-k="down">▼</button>
-<button data-k="right">▶</button>
-</div>
-<button id="boost" data-k="boost">NITRO</button>
+<div id="arrow">▲</div>
+<div id="speed">0 KM/H</div>
 
-<div id="screen">
-<div style="letter-spacing:5px;color:#ffbb43">NOVA CITY</div>
-<h1 id="heading">SHADOW<br>CITY</h1>
-<p id="desc">Drive through the city.<br>
-Reach the golden checkpoints.<br>
-Escape the red cars.</p>
-<button id="start">START GAME</button>
+<div id="steer">
+ <button data-key="left">◀</button>
+ <button data-key="right">▶</button>
 </div>
+
+<div id="pedals">
+ <button id="brake" data-key="back">▼</button>
+ <button id="gas" data-key="gas">▲</button>
+</div>
+
+<div id="intro">
+ <div style="letter-spacing:6px">OPEN WORLD</div>
+ <h1 id="heading">SHADOW CITY<br>EMPIRE</h1>
+ <p id="story">Three missions. One city.<br>
+ Follow the golden beam.</p>
+ <button id="start">PLAY</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js">
+</script>
+
 <script>
-const c=document.getElementById("game");
-const g=c.getContext("2d");
 const $=id=>document.getElementById(id);
-let W,H;
-function resize(){
- W=c.width=innerWidth;
- H=c.height=innerHeight;
-}
-resize();
-addEventListener("resize",resize);
 
-const keys={};
-document.querySelectorAll("[data-k]").forEach(b=>{
- let k=b.dataset.k;
- b.onpointerdown=e=>{
-  e.preventDefault();
-  b.setPointerCapture(e.pointerId);
-  keys[k]=true;
- };
- b.onpointerup=b.onpointercancel=
- b.onlostpointercapture=()=>keys[k]=false;
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x92b4d0);
+scene.fog=new THREE.FogExp2(0x92b4d0,0.0045);
+
+const camera=new THREE.PerspectiveCamera(
+ 65,innerWidth/innerHeight,0.15,600
+);
+
+const renderer=new THREE.WebGLRenderer({
+ antialias:true,powerPreference:"high-performance"
 });
 
-let map={ArrowUp:"up",ArrowDown:"down",
-ArrowLeft:"left",ArrowRight:"right",
-w:"up",s:"down",a:"left",d:"right"," ":"boost"};
-onkeydown=e=>{if(map[e.key]){
- keys[map[e.key]]=true;e.preventDefault();
-}};
-onkeyup=e=>{keys[map[e.key]]=false};
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.15;
 
-let player, enemies,level,money,hp,time,nitro;
-let playing=false,angle=0,hitDelay=0;
-let buildings=[];
-const size=2400;
+document.body.appendChild(renderer.domElement);
 
-for(let x=0;x<size;x+=300){
- for(let y=0;y<size;y+=300){
-  buildings.push({x:x+105,y:y+105,w:180,h:180,
-  color:["#243047","#28384c","#233950","#31344b"]
-  [Math.floor(Math.random()*4)]});
+scene.add(new THREE.HemisphereLight(
+ 0xe1efff,0x73716c,2.1
+));
+
+const sun=new THREE.DirectionalLight(0xffe2b0,2.7);
+sun.position.set(70,120,40);
+scene.add(sun);
+
+const cube=new THREE.BoxGeometry(1,1,1);
+const mats=new Map();
+
+function material(color){
+ if(!mats.has(color)){
+  mats.set(color,new THREE.MeshStandardMaterial({
+   color,roughness:0.65,metalness:0.15
+  }));
+ }
+ return mats.get(color);
+}
+
+function box(w,h,d,x,y,z,color,parent=scene){
+ const object=new THREE.Mesh(cube,material(color));
+ object.scale.set(w,h,d);
+ object.position.set(x,y,z);
+ parent.add(object);
+ return object;
+}
+
+box(850,1,850,320,-0.6,320,0x526c49);
+
+const batches=new Map();
+const temp=new THREE.Object3D();
+
+function block(w,h,d,x,y,z,color){
+ if(!batches.has(color))batches.set(color,[]);
+ temp.position.set(x,y,z);
+ temp.scale.set(w,h,d);
+ temp.updateMatrix();
+ batches.get(color).push(temp.matrix.clone());
+}
+
+const walls=[];
+const colors=[
+ 0x60798b,0x9a887a,0x506982,
+ 0x897e73,0x81949e,0x445a70
+];
+
+for(let i=0;i<=640;i+=80){
+
+ block(24,0.12,690,i,0,320,0x343b42);
+ block(690,0.12,24,320,0.01,i,0x343b42);
+
+ for(let j=-20;j<=660;j+=12){
+  block(.18,.025,5,i,.085,j,0xffd36b);
+  block(5,.025,.18,j,.09,i,0xffd36b);
  }
 }
 
-const missions=[
- ["The Beginning",650,50,40],
- ["Midnight Race",1250,650,35],
- ["The Pursuit",1850,350,35],
- ["Lost Brother",2150,1250,40],
- ["Black Tower",1250,1850,40],
- ["Betrayal",350,2150,40],
- ["Final Escape",50,50,55]
+for(let i=0;i<640;i+=80){
+ for(let j=0;j<640;j+=80){
+
+  const x=i+40,z=j+40;
+  const height=14+Math.random()*65;
+  const color=colors[Math.floor(Math.random()*colors.length)];
+
+  block(56,.35,56,x,.12,z,0x929397);
+  block(46,height,46,x,height/2+.3,z,color);
+  block(47,1,47,x,height+.6,z,0xc2c4c2);
+  block(14,3,12,x,height+2,z,0x515862);
+
+  walls.push({x,z});
+
+  for(let y=4;y<height-1;y+=5){
+   let glass=Math.random()>.35?0x24475e:0x65899d;
+   block(42,2.3,.15,x,y,z+23.05,glass);
+   block(42,2.3,.15,x,y,z-23.05,glass);
+   block(.15,2.3,42,x+23.05,y,z,glass);
+   block(.15,2.3,42,x-23.05,y,z,glass);
+  }
+
+  for(let k of [-1,1]){
+   block(.32,5,.32,x+k*26,2.5,z-25,0x343d44);
+   block(1.7,.45,.8,x+k*26,5,z-25,0xffe7ac);
+  }
+ }
+}
+
+for(const [color,matrices] of batches){
+ const mesh=new THREE.InstancedMesh(
+  cube,material(color),matrices.length
+ );
+ matrices.forEach((m,i)=>mesh.setMatrixAt(i,m));
+ mesh.instanceMatrix.needsUpdate=true;
+ scene.add(mesh);
+}
+
+function makeCar(color){
+ const car=new THREE.Group();
+
+ box(2.3,.72,4.6,0,.7,0,color,car);
+ box(2.18,.38,4.25,0,1.08,0,color,car);
+ box(1.9,.65,2.4,0,1.48,.1,0x152b3d,car);
+ box(1.94,.13,2.35,0,1.84,.1,color,car);
+
+ for(let x of [-1.14,1.14]){
+  for(let z of [-1.48,1.48]){
+   const wheel=new THREE.Mesh(
+    new THREE.CylinderGeometry(.43,.43,.28,16),
+    material(0x101217)
+   );
+   wheel.rotation.z=Math.PI/2;
+   wheel.position.set(x,.46,z);
+   car.add(wheel);
+  }
+ }
+
+ for(let x of [-.76,.76]){
+  box(.52,.19,.08,x,.9,-2.31,0xfff7cd,car);
+  box(.52,.19,.08,x,.9,2.31,0xff1825,car);
+ }
+
+ box(2.35,.08,4.7,0,.13,0,0x20242b,car);
+ scene.add(car);
+ return car;
+}
+
+const player=makeCar(0x00c89c);
+
+const traffic=[];
+const carColors=[
+ 0xea403b,0xddddee,0x3093ea,
+ 0xd9a731,0x222735
 ];
 
-let audio;
-function sound(freq){
- try{
-  if(!audio)return;
-  let o=audio.createOscillator(),v=audio.createGain();
-  o.frequency.value=freq;
-  v.gain.value=.06;
-  o.connect(v);v.connect(audio.destination);
-  o.start();o.stop(audio.currentTime+.13);
- }catch(e){}
+for(let i=0;i<15;i++){
+ let obj=makeCar(carColors[i%5]);
+ obj.position.set(
+  (i%9)*80+5,0,Math.random()*640
+ );
+ traffic.push({
+  obj,speed:7+Math.random()*8
+ });
+}
+
+const beam=new THREE.Mesh(
+ new THREE.CylinderGeometry(3.5,3.5,30,24),
+ new THREE.MeshBasicMaterial({
+  color:0xffcc00,
+  transparent:true,
+  opacity:.37,
+  depthWrite:false
+ })
+);
+scene.add(beam);
+
+const ring=new THREE.Mesh(
+ new THREE.TorusGeometry(5,.25,8,40),
+ new THREE.MeshBasicMaterial({color:0xffdd00})
+);
+ring.rotation.x=Math.PI/2;
+scene.add(ring);
+
+const missions=[
+ {
+  name:"Midnight Thunder",
+  points:[[0,240],[160,240],[160,80]],
+  reward:5000,time:90
+ },
+ {
+  name:"Secret Delivery",
+  points:[[400,80],[400,320],[240,320]],
+  reward:8000,time:110
+ },
+ {
+  name:"Rescue at Dawn",
+  points:[[240,560],[560,560],[560,160]],
+  reward:15000,time:140
+ }
+];
+
+let level=0,checkpoint=0,money=0;
+let speed=0,yaw=0,timer=0,running=false;
+let health=100,collisionDelay=0;
+
+const keys={};
+
+document.querySelectorAll("[data-key]").forEach(button=>{
+ const key=button.dataset.key;
+
+ button.onpointerdown=e=>{
+  e.preventDefault();
+  button.setPointerCapture(e.pointerId);
+  keys[key]=true;
+ };
+
+ button.onpointerup=button.onpointercancel=
+ button.onlostpointercapture=()=>keys[key]=false;
+});
+
+const keyboard={
+ ArrowUp:"gas",ArrowDown:"back",
+ ArrowLeft:"left",ArrowRight:"right",
+ w:"gas",s:"back",a:"left",d:"right"
+};
+
+onkeydown=e=>{
+ if(keyboard[e.key]){
+  e.preventDefault();
+  keys[keyboard[e.key]]=true;
+ }
+};
+
+onkeyup=e=>keys[keyboard[e.key]]=false;
+
+function target(){
+ return missions[level].points[checkpoint];
+}
+
+function moveTarget(){
+ const [x,z]=target();
+ beam.position.set(x,15,z);
+ ring.position.set(x,.25,z);
 }
 
 function start(){
- try{
-  audio=audio||new(window.AudioContext||
-  window.webkitAudioContext)();
-  audio.resume();
- }catch(e){}
- player={x:50,y:50};
- enemies=[];
- level=0;money=0;hp=100;nitro=100;
- time=missions[0][3];hitDelay=0;
- angle=0;playing=true;
- $("screen").style.display="none";
- sound(550);
+ player.position.set(0,0,0);
+ speed=0;
+ yaw=Math.PI;
+ player.rotation.y=yaw;
+ level=0;
+ checkpoint=0;
+ money=0;
+ health=100;
+ timer=missions[0].time;
+ collisionDelay=0;
+ running=true;
+ moveTarget();
+ $("intro").style.display="none";
 }
+
 $("start").onclick=start;
 
-function blocked(x,y){
- if(x<14||y<14||x>size-14||y>size-14)return true;
- return buildings.some(b=>
- x>b.x-13&&x<b.x+b.w+13&&
- y>b.y-13&&y<b.y+b.h+13);
+function finish(won){
+ running=false;
+ $("intro").style.display="flex";
+ $("heading").innerText=won?
+ "MISSION COMPLETE":"TRY AGAIN";
+ $("story").innerText="Earnings: $"+money;
+ $("start").innerText="RESTART";
 }
 
-function end(win){
- playing=false;
- $("screen").style.display="flex";
- $("heading").innerText=win?"CITY LEGEND":"GAME OVER";
- $("desc").innerText="Missions: "+level+
- "/7\nEarnings: $"+money;
- $("start").innerText="PLAY AGAIN";
- sound(win?850:100);
+function blocked(x,z){
+ if(x< -10||z< -10||x>650||z>650)return true;
+ return walls.some(b=>
+  Math.abs(x-b.x)<25&&Math.abs(z-b.z)<25
+ );
+}
+
+function damage(){
+ if(collisionDelay<=0){
+  health-=10;
+  collisionDelay=1.2;
+ }
+ speed*=-.25;
 }
 
 function update(dt){
- if(!playing)return;
- time-=dt;
- hitDelay-=dt;
- let dx=(keys.right?1:0)-(keys.left?1:0);
- let dy=(keys.down?1:0)-(keys.up?1:0);
- let len=Math.hypot(dx,dy);
- let speed=200;
+ if(!running)return;
 
- if(keys.boost&&nitro>0&&len){
-  speed=350;
-  nitro=Math.max(0,nitro-32*dt);
- }else nitro=Math.min(100,nitro+10*dt);
+ timer-=dt;
+ collisionDelay-=dt;
 
- if(len){
-  angle=Math.atan2(dy,dx);
-  let nx=player.x+dx/len*speed*dt;
-  let ny=player.y+dy/len*speed*dt;
-  if(!blocked(nx,player.y))player.x=nx;
-  if(!blocked(player.x,ny))player.y=ny;
+ if(keys.gas)speed+=21*dt;
+ if(keys.back)speed-=30*dt;
+
+ if(!keys.gas&&!keys.back)
+  speed*=Math.pow(.96,dt*60);
+
+ speed=THREE.MathUtils.clamp(speed,-12,43);
+
+ const steer=(keys.left?1:0)-(keys.right?1:0);
+
+ yaw+=steer*1.65*dt*
+ Math.min(1,Math.abs(speed)/5)*
+ Math.sign(speed);
+
+ player.rotation.y=yaw;
+
+ const nx=player.position.x-
+ Math.sin(yaw)*speed*dt;
+
+ const nz=player.position.z-
+ Math.cos(yaw)*speed*dt;
+
+ if(!blocked(nx,nz)){
+  player.position.x=nx;
+  player.position.z=nz;
+ }else damage();
+
+ for(const t of traffic){
+  t.obj.position.z-=t.speed*dt;
+
+  if(t.obj.position.z< -15)
+   t.obj.position.z=655;
+
+  if(t.obj.position.distanceTo(player.position)<3)
+   damage();
  }
 
- for(let e of enemies){
-  let a=Math.atan2(player.y-e.y,player.x-e.x);
-  e.angle=a;
-  let nx=e.x+Math.cos(a)*e.speed*dt;
-  let ny=e.y+Math.sin(a)*e.speed*dt;
-  if(!blocked(nx,e.y))e.x=nx;
-  if(!blocked(e.x,ny))e.y=ny;
-  if(Math.hypot(e.x-player.x,e.y-player.y)<32&&hitDelay<=0){
-   hp-=15;hitDelay=1;
-   sound(120);
+ const [tx,tz]=target();
+ let dx=tx-player.position.x;
+ let dz=tz-player.position.z;
+ let distance=Math.hypot(dx,dz);
+
+ const relative=Math.atan2(-dx,-dz)-yaw;
+ $("arrow").style.transform=
+  `rotate(${-relative}rad)`;
+
+ if(distance<8){
+  checkpoint++;
+
+  if(checkpoint===missions[level].points.length){
+   money+=missions[level].reward;
+   level++;
+   checkpoint=0;
+
+   if(level===missions.length){
+    finish(true);
+    return;
+   }
+
+   timer=missions[level].time;
+   health=Math.min(100,health+30);
+  }
+
+  moveTarget();
+ }
+
+ $("mission").innerText=
+  missions[level].name+
+  " • "+(checkpoint+1)+"/3";
+
+ $("info").innerText=
+  "$"+money+" | ♥ "+health+
+  " | "+Math.ceil(timer)+"s"+
+  " | "+Math.round(distance)+"m";
+
+ $("speed").innerText=
+  Math.round(Math.abs(speed)*3.6)+" KM/H";
+
+ if(timer<=0||health<=0)finish(false);
+}
+
+function followCamera(){
+
+ const p=player.position;
+ let distance=11;
+
+ for(let i=2;i<=11;i++){
+  if(blocked(
+   p.x+Math.sin(yaw)*i,
+   p.z+Math.cos(yaw)*i
+  )){
+   distance=Math.max(2,i-1);
+   break;
   }
  }
 
- let m=missions[level];
- let dist=Math.hypot(player.x-m[1],player.y-m[2]);
- if(dist<38){
-  money+=1000*(level+1);
-  level++;
-  hp=Math.min(100,hp+15);
-  sound(780);
-  if(level===missions.length){end(true);return;}
-  time=missions[level][3];
-  if(level>=2){
-   enemies.push({
-    x:player.x>1200?50:2150,
-    y:player.y,angle:0,speed:90+level*9
-   });
-  }
- }
- if(time<=0||hp<=0){end(false);return;}
+ camera.position.set(
+  p.x+Math.sin(yaw)*distance,
+  5.5,
+  p.z+Math.cos(yaw)*distance
+ );
 
- $("mission").textContent=(level+1)+"/7 • "+missions[level][0];
- $("stats").textContent="♥ "+hp+" | $"+money+
- " | "+Math.ceil(time)+"s | ⚡"+Math.floor(nitro);
+ camera.lookAt(
+  p.x-Math.sin(yaw)*5,
+  1.1,
+  p.z-Math.cos(yaw)*5
+ );
 }
 
-function car(x,y,a,color){
- g.save();
- g.translate(x,y);g.rotate(a);
- g.fillStyle="#090c12";
- g.fillRect(-20,-13,40,26);
- g.fillStyle=color;
- g.fillRect(-20,-11,40,22);
- g.fillStyle="#172537";
- g.fillRect(-9,-9,19,18);
- g.fillStyle="#8fdbff";
- g.fillRect(6,-8,5,16);
- g.fillStyle="#fff6aa";
- g.fillRect(17,-9,4,5);
- g.fillRect(17,4,4,5);
- g.fillStyle="#ff2626";
- g.fillRect(-20,-9,3,5);
- g.fillRect(-20,4,3,5);
- g.restore();
+const clock=new THREE.Clock();
+
+function animate(){
+ requestAnimationFrame(animate);
+
+ const dt=Math.min(clock.getDelta(),.05);
+ update(dt);
+ followCamera();
+
+ ring.scale.setScalar(
+  1+Math.sin(performance.now()*.004)*.08
+ );
+
+ renderer.render(scene,camera);
 }
 
-function draw(){
- g.fillStyle="#101622";
- g.fillRect(0,0,W,H);
- if(!player)return;
- let ox=W/2-player.x,oy=H/2-player.y;
- g.save();g.translate(ox,oy);
+addEventListener("resize",()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+});
 
- g.fillStyle="#303744";
- g.fillRect(0,0,size,size);
-
- g.strokeStyle="#b3ad7480";
- g.lineWidth=2;g.setLineDash([18,16]);
- for(let i=50;i<size;i+=300){
-  g.beginPath();
-  g.moveTo(i,0);g.lineTo(i,size);
-  g.moveTo(0,i);g.lineTo(size,i);
-  g.stroke();
- }
- g.setLineDash([]);
-
- for(let b of buildings){
-  if(b.x+ox>W||b.y+oy>H||
-  b.x+ox+200<0||b.y+oy+200<0)continue;
-  g.fillStyle="#626b76";
-  g.fillRect(b.x-8,b.y-8,196,196);
-  g.fillStyle="#121b2b";
-  g.fillRect(b.x+5,b.y+7,b.w,b.h);
-  g.fillStyle=b.color;
-  g.fillRect(b.x,b.y,b.w,b.h);
-  g.fillStyle="#101d2e";
-  g.fillRect(b.x+30,b.y+30,120,120);
-  for(let j=0;j<6;j++){
-   g.fillStyle=j%2?"#ffc763":"#57cbe0";
-   g.fillRect(b.x+12+j*27,b.y+10,12,5);
-   g.fillRect(b.x+12+j*27,b.y+165,12,5);
-  }
-  g.fillStyle="#45546a";
-  g.fillRect(b.x+60,b.y+65,60,50);
- }
-
- let m=missions[Math.min(level,6)];
- g.beginPath();
- g.arc(m[1],m[2],32+Math.sin(Date.now()/180)*5,0,Math.PI*2);
- g.fillStyle="#ffcc0044";g.fill();
- g.strokeStyle="#ffcc00";g.lineWidth=4;g.stroke();
- g.fillStyle="#ffe866";g.font="bold 24px Arial";
- g.textAlign="center";g.fillText("★",m[1],m[2]+8);
-
- for(let e of enemies)car(e.x,e.y,e.angle,"#ff304f");
- car(player.x,player.y,angle,
- hitDelay>0?"#ffad31":"#00ffbc");
- g.restore();
-
- // Direction arrow
- let a=Math.atan2(m[2]-player.y,m[1]-player.x);
- let distance=Math.hypot(m[1]-player.x,m[2]-player.y);
- g.save();g.translate(W/2,H/2);g.rotate(a);
- g.fillStyle="#ffda36";g.beginPath();
- g.moveTo(75,0);g.lineTo(52,-12);
- g.lineTo(52,12);g.closePath();g.fill();g.restore();
- g.fillStyle="#fff";g.font="bold 14px Arial";
- g.textAlign="center";
- g.fillText(Math.round(distance)+" m",W/2,H/2+53);
-
- // Mini map
- let r=Math.min(100,W*.23),x=W-r-12,y=112;
- g.fillStyle="#07101fe8";g.fillRect(x,y,r,r);
- g.strokeStyle="#00d8ae";g.lineWidth=1;
- g.strokeRect(x,y,r,r);
- function dot(px,py,color,radius){
-  g.fillStyle=color;g.beginPath();
-  g.arc(x+px/size*r,y+py/size*r,radius,0,Math.PI*2);
-  g.fill();
- }
- dot(m[1],m[2],"#ffd000",4);
- dot(player.x,player.y,"#00ffae",4);
- for(let e of enemies)dot(e.x,e.y,"#ff304f",3);
-}
-
-let last=performance.now();
-function loop(now){
- let dt=Math.min((now-last)/1000,.04);
- last=now;
- update(dt);draw();
- requestAnimationFrame(loop);
-}
-requestAnimationFrame(loop);
+animate();
 </script>
 </body>
 </html>
