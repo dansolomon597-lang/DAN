@@ -1,517 +1,207 @@
-<!DOCTYPE html>
-<html>
-<head>
-<meta charset="UTF-8">
-<meta name="viewport"
-content="width=device-width,initial-scale=1,user-scalable=no">
-<title>Shadow City Empire</title>
-
-<style>
-*{box-sizing:border-box;user-select:none}
-body{
- margin:0;overflow:hidden;background:#101524;
- color:white;font-family:Arial;touch-action:none
-}
-canvas{display:block}
-#hud{
- position:fixed;top:15px;left:15px;
- background:#091122df;padding:15px;
- border-radius:14px;border-left:4px solid #00ffbb;
- pointer-events:none;max-width:85%
-}
-#brand{font-size:20px;font-weight:900;color:#00ffbb}
-#mission{color:#ffcf45;margin:8px 0}
-#speed{
- position:fixed;bottom:155px;right:22px;
- font-size:24px;font-weight:bold;
- text-shadow:0 2px 6px black
-}
-button{
- background:#101b35bb;color:white;
- border:2px solid #ffffff66;border-radius:50%;
- width:70px;height:70px;font-size:26px;
- touch-action:none
-}
-button:active{background:#00bd89}
-#steer{position:fixed;bottom:30px;left:15px}
-#pedals{position:fixed;bottom:25px;right:15px}
-#gas{background:#00a473cc}
-#brake{background:#b33030cc}
-#intro{
- position:fixed;inset:0;background:#07101de8;
- display:flex;align-items:center;justify-content:center;
- flex-direction:column;text-align:center;z-index:10
-}
-h1{font-size:44px;color:#00ffbb;margin:12px}
-#start{
- width:220px;border-radius:15px;
- background:#00ca92;font-size:22px;font-weight:bold
-}
-#arrow{
- position:fixed;top:25px;right:28px;
- font-size:47px;color:#ffd342;
- text-shadow:0 0 12px #ffbb00
-}
-</style>
-</head>
-<body>
-
-<div id="hud">
- <div id="brand">SHADOW CITY</div>
- <div id="mission">Midnight Thunder</div>
- <div id="info">$0</div>
-</div>
-
-<div id="arrow">▲</div>
-<div id="speed">0 KM/H</div>
-
-<div id="steer">
- <button data-key="left">◀</button>
- <button data-key="right">▶</button>
-</div>
-
-<div id="pedals">
- <button id="brake" data-key="back">▼</button>
- <button id="gas" data-key="gas">▲</button>
-</div>
-
-<div id="intro">
- <div style="letter-spacing:6px">OPEN WORLD</div>
- <h1 id="heading">SHADOW CITY<br>EMPIRE</h1>
- <p id="story">Three missions. One city.<br>
- Follow the golden beam.</p>
- <button id="start">PLAY</button>
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js">
-</script>
-
 <script>
-const $=id=>document.getElementById(id);
+document.title="DUBAI: EMPIRE OF SHADOWS";
 
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x92b4d0);
-scene.fog=new THREE.FogExp2(0x92b4d0,0.0045);
+$("brand").innerText="DUBAI EMPIRE";
+$("heading").innerHTML="DUBAI<br>EMPIRE";
+$("story").innerHTML=
+"From the Desert to the Empire<br>Chapter One";
 
-const camera=new THREE.PerspectiveCamera(
- 65,innerWidth/innerHeight,0.15,600
-);
+scene.background=new THREE.Color(0x91c9ed);
+scene.fog=new THREE.FogExp2(0xe7ceb0,0.0028);
+camera.far=1700;
+camera.updateProjectionMatrix();
 
-const renderer=new THREE.WebGLRenderer({
- antialias:true,powerPreference:"high-performance"
-});
+sun.color.setHex(0xffe2b0);
+sun.intensity=3;
 
-renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
-renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.15;
+renderer.toneMappingExposure=1.08;
 
-document.body.appendChild(renderer.domElement);
+// Desert
+box(2200,1,2200,320,-1.3,320,0xd7b273);
 
-scene.add(new THREE.HemisphereLight(
- 0xe1efff,0x73716c,2.1
-));
-
-const sun=new THREE.DirectionalLight(0xffe2b0,2.7);
-sun.position.set(70,120,40);
-scene.add(sun);
-
-const cube=new THREE.BoxGeometry(1,1,1);
-const mats=new Map();
-
-function material(color){
- if(!mats.has(color)){
-  mats.set(color,new THREE.MeshStandardMaterial({
-   color,roughness:0.65,metalness:0.15
-  }));
- }
- return mats.get(color);
-}
-
-function box(w,h,d,x,y,z,color,parent=scene){
- const object=new THREE.Mesh(cube,material(color));
- object.scale.set(w,h,d);
- object.position.set(x,y,z);
- parent.add(object);
- return object;
-}
-
-box(850,1,850,320,-0.6,320,0x526c49);
-
-const batches=new Map();
-const temp=new THREE.Object3D();
-
-function block(w,h,d,x,y,z,color){
- if(!batches.has(color))batches.set(color,[]);
- temp.position.set(x,y,z);
- temp.scale.set(w,h,d);
- temp.updateMatrix();
- batches.get(color).push(temp.matrix.clone());
-}
-
-const walls=[];
-const colors=[
- 0x60798b,0x9a887a,0x506982,
- 0x897e73,0x81949e,0x445a70
-];
-
-for(let i=0;i<=640;i+=80){
-
- block(24,0.12,690,i,0,320,0x343b42);
- block(690,0.12,24,320,0.01,i,0x343b42);
-
- for(let j=-20;j<=660;j+=12){
-  block(.18,.025,5,i,.085,j,0xffd36b);
-  block(5,.025,.18,j,.09,i,0xffd36b);
- }
-}
-
-for(let i=0;i<640;i+=80){
- for(let j=0;j<640;j+=80){
-
-  const x=i+40,z=j+40;
-  const height=14+Math.random()*65;
-  const color=colors[Math.floor(Math.random()*colors.length)];
-
-  block(56,.35,56,x,.12,z,0x929397);
-  block(46,height,46,x,height/2+.3,z,color);
-  block(47,1,47,x,height+.6,z,0xc2c4c2);
-  block(14,3,12,x,height+2,z,0x515862);
-
-  walls.push({x,z});
-
-  for(let y=4;y<height-1;y+=5){
-   let glass=Math.random()>.35?0x24475e:0x65899d;
-   block(42,2.3,.15,x,y,z+23.05,glass);
-   block(42,2.3,.15,x,y,z-23.05,glass);
-   block(.15,2.3,42,x+23.05,y,z,glass);
-   block(.15,2.3,42,x-23.05,y,z,glass);
-  }
-
-  for(let k of [-1,1]){
-   block(.32,5,.32,x+k*26,2.5,z-25,0x343d44);
-   block(1.7,.45,.8,x+k*26,5,z-25,0xffe7ac);
-  }
- }
-}
-
-for(const [color,matrices] of batches){
- const mesh=new THREE.InstancedMesh(
-  cube,material(color),matrices.length
- );
- matrices.forEach((m,i)=>mesh.setMatrixAt(i,m));
- mesh.instanceMatrix.needsUpdate=true;
- scene.add(mesh);
-}
-
-function makeCar(color){
- const car=new THREE.Group();
-
- box(2.3,.72,4.6,0,.7,0,color,car);
- box(2.18,.38,4.25,0,1.08,0,color,car);
- box(1.9,.65,2.4,0,1.48,.1,0x152b3d,car);
- box(1.94,.13,2.35,0,1.84,.1,color,car);
-
- for(let x of [-1.14,1.14]){
-  for(let z of [-1.48,1.48]){
-   const wheel=new THREE.Mesh(
-    new THREE.CylinderGeometry(.43,.43,.28,16),
-    material(0x101217)
-   );
-   wheel.rotation.z=Math.PI/2;
-   wheel.position.set(x,.46,z);
-   car.add(wheel);
-  }
- }
-
- for(let x of [-.76,.76]){
-  box(.52,.19,.08,x,.9,-2.31,0xfff7cd,car);
-  box(.52,.19,.08,x,.9,2.31,0xff1825,car);
- }
-
- box(2.35,.08,4.7,0,.13,0,0x20242b,car);
- scene.add(car);
- return car;
-}
-
-const player=makeCar(0x00c89c);
-
-const traffic=[];
-const carColors=[
- 0xea403b,0xddddee,0x3093ea,
- 0xd9a731,0x222735
-];
-
-for(let i=0;i<15;i++){
- let obj=makeCar(carColors[i%5]);
- obj.position.set(
-  (i%9)*80+5,0,Math.random()*640
- );
- traffic.push({
-  obj,speed:7+Math.random()*8
- });
-}
-
-const beam=new THREE.Mesh(
- new THREE.CylinderGeometry(3.5,3.5,30,24),
- new THREE.MeshBasicMaterial({
-  color:0xffcc00,
-  transparent:true,
-  opacity:.37,
-  depthWrite:false
+// Arabian Gulf
+const sea=new THREE.Mesh(
+ new THREE.PlaneGeometry(900,1700),
+ new THREE.MeshStandardMaterial({
+  color:0x087fa6,
+  metalness:0.25,
+  roughness:0.28
  })
 );
-scene.add(beam);
+sea.rotation.x=-Math.PI/2;
+sea.position.set(-490,-0.2,320);
+scene.add(sea);
 
-const ring=new THREE.Mesh(
- new THREE.TorusGeometry(5,.25,8,40),
- new THREE.MeshBasicMaterial({color:0xffdd00})
+// Beach
+box(25,.15,1200,-27,-.08,320,0xf1d79b);
+
+// Dubai-inspired skyline
+function tower(x,z){
+ let y=0;
+
+ for(let i=0;i<13;i++){
+  const w=43-i*2.8;
+  const h=17;
+
+  box(w,h,w,x,y+h/2,z,0x789eb9);
+
+  box(w+.4,.65,w+.4,
+      x,y+h,z,0xd9e5ed);
+
+  y+=h;
+ }
+
+ const antenna=new THREE.Mesh(
+  new THREE.CylinderGeometry(.2,2,45,12),
+  material(0xe5ebef)
+ );
+
+ antenna.position.set(x,y+22,z);
+ scene.add(antenna);
+}
+
+tower(120,120);
+
+// Palm trees
+const trunkGeo=
+ new THREE.CylinderGeometry(.24,.36,6,7);
+
+const leafGeo=
+ new THREE.ConeGeometry(1,4,6);
+
+function palm(x,z){
+ const trunk=new THREE.Mesh(
+  trunkGeo,material(0x956039)
+ );
+
+ trunk.position.set(x,3,z);
+ scene.add(trunk);
+
+ for(let i=0;i<6;i++){
+  const a=i*Math.PI/3;
+
+  const leaf=new THREE.Mesh(
+   leafGeo,material(0x28754a)
+  );
+
+  leaf.position.set(
+   x+Math.sin(a)*1.3,
+   6,
+   z+Math.cos(a)*1.3
+  );
+
+  leaf.quaternion.setFromUnitVectors(
+   new THREE.Vector3(0,1,0),
+   new THREE.Vector3(
+    Math.sin(a),.15,Math.cos(a)
+   ).normalize()
+  );
+
+  scene.add(leaf);
+ }
+}
+
+for(let i=0;i<660;i+=30){
+ palm(-13,i);
+}
+
+// Gold luxury vehicle
+const gold=new THREE.MeshStandardMaterial({
+ color:0xffb515,
+ metalness:.48,
+ roughness:.22
+});
+
+player.children.forEach(part=>{
+ if(part.material===material(0x00c89c)){
+  part.material=gold;
+ }
+});
+
+// Sports rear wing
+box(2.5,.09,.4,0,1.52,2,0x151820,player);
+box(.1,.45,.1,-.8,1.3,2,0x181818,player);
+box(.1,.45,.1,.8,1.3,2,0x181818,player);
+
+// Dubai chapter missions
+missions.length=0;
+
+missions.push(
+ {
+  name:"01 • Desert Velocity",
+  points:[[0,320],[240,320],[240,80]],
+  reward:10000,time:110
+ },
+ {
+  name:"02 • Tower Zero",
+  points:[[160,80],[160,160],[80,160]],
+  reward:25000,time:75
+ },
+ {
+  name:"03 • Midnight Package",
+  points:[[80,400],[480,400],[480,160]],
+  reward:40000,time:120
+ },
+ {
+  name:"04 • Marina Escape",
+  points:[[480,560],[0,560],[0,240]],
+  reward:60000,time:150
+ },
+ {
+  name:"05 • King of Dubai",
+  points:[[320,240],[320,640],[640,640]],
+  reward:100000,time:125
+ }
 );
-ring.rotation.x=Math.PI/2;
-scene.add(ring);
 
-const missions=[
- {
-  name:"Midnight Thunder",
-  points:[[0,240],[160,240],[160,80]],
-  reward:5000,time:90
- },
- {
-  name:"Secret Delivery",
-  points:[[400,80],[400,320],[240,320]],
-  reward:8000,time:110
- },
- {
-  name:"Rescue at Dawn",
-  points:[[240,560],[560,560],[560,160]],
-  reward:15000,time:140
+// 4K photo capture
+const photo=document.createElement("button");
+
+photo.innerText="4K 📷";
+
+photo.style.cssText=`
+ position:fixed;
+ top:105px;
+ right:15px;
+ width:65px;
+ height:42px;
+ font-size:14px;
+ background:#111c;
+ border:1px solid #ffcc55;
+ border-radius:10px;
+ color:#ffcf43;
+ z-index:4;
+`;
+
+document.body.appendChild(photo);
+
+photo.onclick=()=>{
+ const oldRatio=renderer.getPixelRatio();
+ const oldAspect=camera.aspect;
+
+ try{
+  renderer.setPixelRatio(1);
+  renderer.setSize(3840,2160,false);
+
+  camera.aspect=3840/2160;
+  camera.updateProjectionMatrix();
+
+  renderer.render(scene,camera);
+
+  const link=document.createElement("a");
+
+  link.download="Dubai-Empire-4K.png";
+  link.href=renderer.domElement.toDataURL("image/png");
+  link.click();
+
+ }catch(error){
+  alert("4K capture unavailable on this device.");
+ }finally{
+  renderer.setPixelRatio(oldRatio);
+  renderer.setSize(innerWidth,innerHeight);
+
+  camera.aspect=oldAspect;
+  camera.updateProjectionMatrix();
  }
-];
-
-let level=0,checkpoint=0,money=0;
-let speed=0,yaw=0,timer=0,running=false;
-let health=100,collisionDelay=0;
-
-const keys={};
-
-document.querySelectorAll("[data-key]").forEach(button=>{
- const key=button.dataset.key;
-
- button.onpointerdown=e=>{
-  e.preventDefault();
-  button.setPointerCapture(e.pointerId);
-  keys[key]=true;
- };
-
- button.onpointerup=button.onpointercancel=
- button.onlostpointercapture=()=>keys[key]=false;
-});
-
-const keyboard={
- ArrowUp:"gas",ArrowDown:"back",
- ArrowLeft:"left",ArrowRight:"right",
- w:"gas",s:"back",a:"left",d:"right"
 };
-
-onkeydown=e=>{
- if(keyboard[e.key]){
-  e.preventDefault();
-  keys[keyboard[e.key]]=true;
- }
-};
-
-onkeyup=e=>keys[keyboard[e.key]]=false;
-
-function target(){
- return missions[level].points[checkpoint];
-}
-
-function moveTarget(){
- const [x,z]=target();
- beam.position.set(x,15,z);
- ring.position.set(x,.25,z);
-}
-
-function start(){
- player.position.set(0,0,0);
- speed=0;
- yaw=Math.PI;
- player.rotation.y=yaw;
- level=0;
- checkpoint=0;
- money=0;
- health=100;
- timer=missions[0].time;
- collisionDelay=0;
- running=true;
- moveTarget();
- $("intro").style.display="none";
-}
-
-$("start").onclick=start;
-
-function finish(won){
- running=false;
- $("intro").style.display="flex";
- $("heading").innerText=won?
- "MISSION COMPLETE":"TRY AGAIN";
- $("story").innerText="Earnings: $"+money;
- $("start").innerText="RESTART";
-}
-
-function blocked(x,z){
- if(x< -10||z< -10||x>650||z>650)return true;
- return walls.some(b=>
-  Math.abs(x-b.x)<25&&Math.abs(z-b.z)<25
- );
-}
-
-function damage(){
- if(collisionDelay<=0){
-  health-=10;
-  collisionDelay=1.2;
- }
- speed*=-.25;
-}
-
-function update(dt){
- if(!running)return;
-
- timer-=dt;
- collisionDelay-=dt;
-
- if(keys.gas)speed+=21*dt;
- if(keys.back)speed-=30*dt;
-
- if(!keys.gas&&!keys.back)
-  speed*=Math.pow(.96,dt*60);
-
- speed=THREE.MathUtils.clamp(speed,-12,43);
-
- const steer=(keys.left?1:0)-(keys.right?1:0);
-
- yaw+=steer*1.65*dt*
- Math.min(1,Math.abs(speed)/5)*
- Math.sign(speed);
-
- player.rotation.y=yaw;
-
- const nx=player.position.x-
- Math.sin(yaw)*speed*dt;
-
- const nz=player.position.z-
- Math.cos(yaw)*speed*dt;
-
- if(!blocked(nx,nz)){
-  player.position.x=nx;
-  player.position.z=nz;
- }else damage();
-
- for(const t of traffic){
-  t.obj.position.z-=t.speed*dt;
-
-  if(t.obj.position.z< -15)
-   t.obj.position.z=655;
-
-  if(t.obj.position.distanceTo(player.position)<3)
-   damage();
- }
-
- const [tx,tz]=target();
- let dx=tx-player.position.x;
- let dz=tz-player.position.z;
- let distance=Math.hypot(dx,dz);
-
- const relative=Math.atan2(-dx,-dz)-yaw;
- $("arrow").style.transform=
-  `rotate(${-relative}rad)`;
-
- if(distance<8){
-  checkpoint++;
-
-  if(checkpoint===missions[level].points.length){
-   money+=missions[level].reward;
-   level++;
-   checkpoint=0;
-
-   if(level===missions.length){
-    finish(true);
-    return;
-   }
-
-   timer=missions[level].time;
-   health=Math.min(100,health+30);
-  }
-
-  moveTarget();
- }
-
- $("mission").innerText=
-  missions[level].name+
-  " • "+(checkpoint+1)+"/3";
-
- $("info").innerText=
-  "$"+money+" | ♥ "+health+
-  " | "+Math.ceil(timer)+"s"+
-  " | "+Math.round(distance)+"m";
-
- $("speed").innerText=
-  Math.round(Math.abs(speed)*3.6)+" KM/H";
-
- if(timer<=0||health<=0)finish(false);
-}
-
-function followCamera(){
-
- const p=player.position;
- let distance=11;
-
- for(let i=2;i<=11;i++){
-  if(blocked(
-   p.x+Math.sin(yaw)*i,
-   p.z+Math.cos(yaw)*i
-  )){
-   distance=Math.max(2,i-1);
-   break;
-  }
- }
-
- camera.position.set(
-  p.x+Math.sin(yaw)*distance,
-  5.5,
-  p.z+Math.cos(yaw)*distance
- );
-
- camera.lookAt(
-  p.x-Math.sin(yaw)*5,
-  1.1,
-  p.z-Math.cos(yaw)*5
- );
-}
-
-const clock=new THREE.Clock();
-
-function animate(){
- requestAnimationFrame(animate);
-
- const dt=Math.min(clock.getDelta(),.05);
- update(dt);
- followCamera();
-
- ring.scale.setScalar(
-  1+Math.sin(performance.now()*.004)*.08
- );
-
- renderer.render(scene,camera);
-}
-
-addEventListener("resize",()=>{
- camera.aspect=innerWidth/innerHeight;
- camera.updateProjectionMatrix();
- renderer.setSize(innerWidth,innerHeight);
-});
-
-animate();
 </script>
-</body>
-</html>
