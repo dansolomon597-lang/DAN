@@ -1,207 +1,1423 @@
-<script>
-document.title="DUBAI: EMPIRE OF SHADOWS";
+<!doctype html>
+<html lang="am">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b10">
+  <meta name="description" content="Dubai Empire — የዱባይ ክፍት ዓለም ጌም ጽንሰ-ሀሳብ።">
+  <title>DUBAI EMPIRE — Game Concept</title>
 
-$("brand").innerText="DUBAI EMPIRE";
-$("heading").innerHTML="DUBAI<br>EMPIRE";
-$("story").innerHTML=
-"From the Desert to the Empire<br>Chapter One";
+  <style>
+    :root {
+      --bg: #090b10;
+      --panel: #11151d;
+      --panel-2: #171d28;
+      --text: #f5f2e9;
+      --muted: #a5adba;
+      --gold: #e7b75a;
+      --gold-light: #ffe2a0;
+      --line: rgba(255,255,255,.11);
+      --width: 1160px;
+    }
 
-scene.background=new THREE.Color(0x91c9ed);
-scene.fog=new THREE.FogExp2(0xe7ceb0,0.0028);
-camera.far=1700;
-camera.updateProjectionMatrix();
+    * { box-sizing: border-box; }
 
-sun.color.setHex(0xffe2b0);
-sun.intensity=3;
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 90px;
+    }
 
-renderer.toneMappingExposure=1.08;
+    body {
+      margin: 0;
+      min-width: 320px;
+      overflow-x: hidden;
+      background:
+        radial-gradient(ellipse at 80% 5%, rgba(52,78,104,.16), transparent 35%),
+        var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
 
-// Desert
-box(2200,1,2200,320,-1.3,320,0xd7b273);
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: .13;
+      background-image:
+        linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+      background-size: 54px 54px;
+      mask-image: linear-gradient(to bottom, black, transparent 75%);
+    }
 
-// Arabian Gulf
-const sea=new THREE.Mesh(
- new THREE.PlaneGeometry(900,1700),
- new THREE.MeshStandardMaterial({
-  color:0x087fa6,
-  metalness:0.25,
-  roughness:0.28
- })
-);
-sea.rotation.x=-Math.PI/2;
-sea.position.set(-490,-0.2,320);
-scene.add(sea);
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
 
-// Beach
-box(25,.15,1200,-27,-.08,320,0xf1d79b);
+    .container {
+      width: min(var(--width), calc(100% - 40px));
+      margin-inline: auto;
+    }
 
-// Dubai-inspired skyline
-function tower(x,z){
- let y=0;
+    .scroll-progress {
+      position: fixed;
+      inset: 0 auto auto 0;
+      z-index: 100;
+      width: 100%;
+      height: 3px;
+      background: var(--gold);
+      transform: scaleX(0);
+      transform-origin: left;
+      pointer-events: none;
+    }
 
- for(let i=0;i<13;i++){
-  const w=43-i*2.8;
-  const h=17;
+    /* Header */
+    .site-header {
+      position: fixed;
+      inset: 3px 0 auto;
+      z-index: 50;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      background: rgba(9,11,16,.8);
+      backdrop-filter: blur(18px);
+    }
 
-  box(w,h,w,x,y+h/2,z,0x789eb9);
+    .nav-wrap {
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
 
-  box(w+.4,.65,w+.4,
-      x,y+h,z,0xd9e5ed);
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      flex-shrink: 0;
+    }
 
-  y+=h;
- }
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(231,183,90,.7);
+      border-radius: 13px;
+      color: var(--gold-light);
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: -1px;
+      background: linear-gradient(145deg, rgba(231,183,90,.2), rgba(231,183,90,.03));
+      box-shadow: 0 0 24px rgba(231,183,90,.1);
+    }
 
- const antenna=new THREE.Mesh(
-  new THREE.CylinderGeometry(.2,2,45,12),
-  material(0xe5ebef)
- );
+    .brand-name {
+      display: block;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 2px;
+    }
 
- antenna.position.set(x,y+22,z);
- scene.add(antenna);
-}
+    .brand-name span { color: var(--gold); }
 
-tower(120,120);
+    .brand-note {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 9px;
+      letter-spacing: 1.7px;
+    }
 
-// Palm trees
-const trunkGeo=
- new THREE.CylinderGeometry(.24,.36,6,7);
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: clamp(16px, 3vw, 34px);
+      color: #c5c9cf;
+      font-size: 13px;
+    }
 
-const leafGeo=
- new THREE.ConeGeometry(1,4,6);
+    .nav-links a:not(.nav-cta):hover { color: var(--gold-light); }
 
-function palm(x,z){
- const trunk=new THREE.Mesh(
-  trunkGeo,material(0x956039)
- );
+    .nav-cta {
+      padding: 11px 16px;
+      border: 1px solid rgba(231,183,90,.48);
+      border-radius: 9px;
+      color: var(--gold-light);
+      transition: .2s ease;
+    }
 
- trunk.position.set(x,3,z);
- scene.add(trunk);
+    .nav-cta:hover {
+      background: var(--gold);
+      color: #14110a;
+    }
 
- for(let i=0;i<6;i++){
-  const a=i*Math.PI/3;
+    .menu-toggle {
+      display: none;
+      width: 43px;
+      height: 43px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: var(--panel);
+      color: white;
+      font-size: 22px;
+      cursor: pointer;
+    }
 
-  const leaf=new THREE.Mesh(
-   leafGeo,material(0x28754a)
-  );
+    /* Hero */
+    .hero {
+      position: relative;
+      isolation: isolate;
+      min-height: 760px;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      padding: 130px 0 105px;
+      background:
+        radial-gradient(ellipse at 80% 53%, rgba(216,153,73,.14), transparent 38%),
+        linear-gradient(180deg, #101923 0%, #121720 60%, #090b10 100%);
+    }
 
-  leaf.position.set(
-   x+Math.sin(a)*1.3,
-   6,
-   z+Math.cos(a)*1.3
-  );
+    .hero-art {
+      position: absolute;
+      z-index: 0;
+      inset: 0 0 0 auto;
+      width: min(100%, 1450px);
+      height: 100%;
+      opacity: .9;
+      pointer-events: none;
+    }
 
-  leaf.quaternion.setFromUnitVectors(
-   new THREE.Vector3(0,1,0),
-   new THREE.Vector3(
-    Math.sin(a),.15,Math.cos(a)
-   ).normalize()
-  );
+    .hero::after {
+      content: "";
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(90deg, #090b10 2%, rgba(9,11,16,.92) 26%, rgba(9,11,16,.36) 62%, rgba(9,11,16,.13)),
+        linear-gradient(0deg, #090b10 0%, transparent 24%, transparent 75%, rgba(9,11,16,.2));
+    }
 
-  scene.add(leaf);
- }
-}
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+    }
 
-for(let i=0;i<660;i+=30){
- palm(-13,i);
-}
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 23px;
+      color: var(--gold-light);
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: 2px;
+    }
 
-// Gold luxury vehicle
-const gold=new THREE.MeshStandardMaterial({
- color:0xffb515,
- metalness:.48,
- roughness:.22
-});
+    .eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 14px var(--gold);
+    }
 
-player.children.forEach(part=>{
- if(part.material===material(0x00c89c)){
-  part.material=gold;
- }
-});
+    h1 {
+      max-width: 720px;
+      margin: 0;
+      font-size: clamp(54px, 9vw, 112px);
+      line-height: .9;
+      letter-spacing: -5px;
+      font-weight: 950;
+    }
 
-// Sports rear wing
-box(2.5,.09,.4,0,1.52,2,0x151820,player);
-box(.1,.45,.1,-.8,1.3,2,0x181818,player);
-box(.1,.45,.1,.8,1.3,2,0x181818,player);
+    h1 span {
+      color: var(--gold);
+      text-shadow: 0 0 35px rgba(231,183,90,.17);
+    }
 
-// Dubai chapter missions
-missions.length=0;
+    .hero-copy {
+      max-width: 540px;
+      margin: 25px 0 0;
+      color: #c0c5cd;
+      font-size: clamp(15px, 1.6vw, 18px);
+      line-height: 1.85;
+    }
 
-missions.push(
- {
-  name:"01 • Desert Velocity",
-  points:[[0,320],[240,320],[240,80]],
-  reward:10000,time:110
- },
- {
-  name:"02 • Tower Zero",
-  points:[[160,80],[160,160],[80,160]],
-  reward:25000,time:75
- },
- {
-  name:"03 • Midnight Package",
-  points:[[80,400],[480,400],[480,160]],
-  reward:40000,time:120
- },
- {
-  name:"04 • Marina Escape",
-  points:[[480,560],[0,560],[0,240]],
-  reward:60000,time:150
- },
- {
-  name:"05 • King of Dubai",
-  points:[[320,240],[320,640],[640,640]],
-  reward:100000,time:125
- }
-);
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 32px;
+    }
 
-// 4K photo capture
-const photo=document.createElement("button");
+    .button {
+      min-height: 49px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 0 19px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 800;
+      transition: transform .2s ease, background .2s ease, border-color .2s ease;
+    }
 
-photo.innerText="4K 📷";
+    .button:hover { transform: translateY(-2px); }
 
-photo.style.cssText=`
- position:fixed;
- top:105px;
- right:15px;
- width:65px;
- height:42px;
- font-size:14px;
- background:#111c;
- border:1px solid #ffcc55;
- border-radius:10px;
- color:#ffcf43;
- z-index:4;
-`;
+    .button-primary {
+      background: var(--gold);
+      color: #15120b;
+      box-shadow: 0 8px 30px rgba(231,183,90,.15);
+    }
 
-document.body.appendChild(photo);
+    .button-primary:hover { background: var(--gold-light); }
 
-photo.onclick=()=>{
- const oldRatio=renderer.getPixelRatio();
- const oldAspect=camera.aspect;
+    .button-secondary {
+      border-color: rgba(255,255,255,.2);
+      background: rgba(255,255,255,.045);
+      color: var(--text);
+    }
 
- try{
-  renderer.setPixelRatio(1);
-  renderer.setSize(3840,2160,false);
+    .button-secondary:hover {
+      border-color: rgba(231,183,90,.65);
+      background: rgba(231,183,90,.08);
+    }
 
-  camera.aspect=3840/2160;
-  camera.updateProjectionMatrix();
+    .hero-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 40px;
+    }
 
-  renderer.render(scene,camera);
+    .hero-tags span {
+      padding: 8px 11px;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 99px;
+      background: rgba(10,13,18,.52);
+      color: #cbd0d5;
+      font-size: 10px;
+      letter-spacing: 1px;
+    }
 
-  const link=document.createElement("a");
+    .hero-tags b { color: var(--gold-light); }
 
-  link.download="Dubai-Empire-4K.png";
-  link.href=renderer.domElement.toDataURL("image/png");
-  link.click();
+    .hero-stamp {
+      position: absolute;
+      right: max(28px, calc((100vw - var(--width)) / 2));
+      bottom: 47px;
+      z-index: 2;
+      padding: 13px 16px;
+      border: 1px solid rgba(255,255,255,.15);
+      border-radius: 12px;
+      background: rgba(8,11,16,.68);
+      backdrop-filter: blur(10px);
+      color: #c6ccd4;
+      font-size: 11px;
+      letter-spacing: 1px;
+    }
 
- }catch(error){
-  alert("4K capture unavailable on this device.");
- }finally{
-  renderer.setPixelRatio(oldRatio);
-  renderer.setSize(innerWidth,innerHeight);
+    .hero-stamp strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--gold-light);
+      font-size: 13px;
+    }
 
-  camera.aspect=oldAspect;
-  camera.updateProjectionMatrix();
- }
-};
-</script>
+    /* Shared section styles */
+    .section { padding: 105px 0; }
+
+    .section-kicker {
+      margin-bottom: 13px;
+      color: var(--gold);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 2.5px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: clamp(32px, 5vw, 55px);
+      line-height: 1.05;
+      letter-spacing: -1.8px;
+    }
+
+    .section-title span { color: var(--gold); }
+
+    .section-copy {
+      max-width: 640px;
+      margin: 16px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.8;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 34px;
+    }
+
+    /* Districts */
+    .district-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 17px;
+    }
+
+    .district-card {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: linear-gradient(145deg, #151a23, #0e1219);
+      transition: transform .25s ease, border-color .25s ease;
+    }
+
+    .district-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(231,183,90,.45);
+    }
+
+    .district-art {
+      position: relative;
+      height: 225px;
+      overflow: hidden;
+      background-color: #192330;
+    }
+
+    .district-art::before,
+    .district-art::after {
+      content: "";
+      position: absolute;
+      pointer-events: none;
+    }
+
+    .district-art.downtown {
+      background:
+        radial-gradient(circle at 75% 22%, rgba(255,216,153,.55), transparent 16%),
+        linear-gradient(180deg, #263b4d 0%, #bd8b62 68%, #332a25 100%);
+    }
+
+    .district-art.downtown::before {
+      inset: 30px 0 0;
+      background:
+        linear-gradient(90deg, transparent 0 7%, #263646 7% 14%, transparent 14% 19%,
+          #304255 19% 28%, transparent 28% 33%, #1c2c3d 33% 43%, transparent 43% 47%,
+          #293d50 47% 56%, transparent 56% 61%, #1d2c3c 61% 72%, transparent 72% 77%,
+          #34495b 77% 89%, transparent 89%);
+      clip-path: polygon(0 36%, 8% 36%, 8% 18%, 15% 18%, 15% 45%, 21% 45%,
+        21% 8%, 28% 8%, 28% 37%, 34% 37%, 34% 25%, 41% 25%, 41% 45%,
+        49% 45%, 49% 0, 55% 0, 55% 42%, 63% 42%, 63% 17%, 71% 17%,
+        71% 39%, 79% 39%, 79% 10%, 87% 10%, 87% 44%, 100% 44%, 100% 100%, 0 100%);
+      opacity: .95;
+    }
+
+    .district-art.downtown::after {
+      inset: auto 0 0;
+      height: 27%;
+      background: linear-gradient(0deg, rgba(11,15,20,.9), transparent);
+    }
+
+    .district-art.desert {
+      background:
+        radial-gradient(circle at 72% 20%, rgba(255,226,160,.75), transparent 13%),
+        linear-gradient(180deg, #9e775c 0%, #e5a563 58%, #513a30 100%);
+    }
+
+    .district-art.desert::before {
+      width: 125%;
+      height: 58%;
+      left: -12%;
+      bottom: -25%;
+      border-radius: 50% 50% 0 0;
+      background: linear-gradient(180deg, #b97849, #603e32);
+      transform: rotate(-6deg);
+    }
+
+    .district-art.desert::after {
+      width: 115%;
+      height: 48%;
+      right: -20%;
+      bottom: -25%;
+      border-radius: 50% 50% 0 0;
+      background: linear-gradient(180deg, #d09254, #765039);
+      transform: rotate(6deg);
+    }
+
+    .district-art.marina {
+      background:
+        radial-gradient(circle at 73% 23%, rgba(255,226,160,.55), transparent 13%),
+        linear-gradient(180deg, #173447 0%, #358197 57%, #db9d65 100%);
+    }
+
+    .district-art.marina::before {
+      inset: 42px 0 0;
+      background:
+        linear-gradient(90deg, transparent 0 5%, #183247 5% 15%, transparent 15% 20%,
+          #29475a 20% 27%, transparent 27% 32%, #1c394d 32% 45%,
+          transparent 45% 49%, #315469 49% 59%, transparent 59% 64%,
+          #183449 64% 77%, transparent 77% 82%, #29475a 82% 93%, transparent 93%);
+      clip-path: polygon(0 43%, 8% 43%, 8% 7%, 16% 7%, 16% 45%, 23% 45%,
+        23% 20%, 30% 20%, 30% 43%, 38% 43%, 38% 0, 46% 0, 46% 47%,
+        55% 47%, 55% 14%, 62% 14%, 62% 44%, 70% 44%, 70% 18%, 78% 18%,
+        78% 44%, 87% 44%, 87% 4%, 94% 4%, 94% 45%, 100% 45%, 100% 100%, 0 100%);
+    }
+
+    .district-art.marina::after {
+      inset: auto 0 0;
+      height: 26%;
+      background: linear-gradient(180deg, rgba(14,39,49,.25), #101922);
+    }
+
+    .art-label {
+      position: absolute;
+      z-index: 2;
+      top: 15px;
+      left: 15px;
+      padding: 7px 9px;
+      border: 1px solid rgba(255,255,255,.23);
+      border-radius: 7px;
+      background: rgba(5,9,14,.42);
+      color: white;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+    }
+
+    .district-info { padding: 19px; }
+
+    .district-info h3 {
+      margin: 0;
+      font-size: 19px;
+    }
+
+    .district-info p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    /* Features */
+    .features-section {
+      border-block: 1px solid rgba(255,255,255,.07);
+      background: linear-gradient(180deg, rgba(16,21,29,.9), rgba(11,14,20,.6));
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 13px;
+      margin-top: 35px;
+    }
+
+    .feature-card {
+      min-height: 190px;
+      padding: 21px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(255,255,255,.025);
+      transition: .2s ease;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(231,183,90,.4);
+      background: rgba(231,183,90,.045);
+    }
+
+    .feature-icon {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 20px;
+      border: 1px solid rgba(231,183,90,.3);
+      border-radius: 12px;
+      background: rgba(231,183,90,.08);
+      color: var(--gold-light);
+      font-size: 20px;
+    }
+
+    .feature-card h3 { margin: 0; font-size: 16px; }
+
+    .feature-card p {
+      margin: 9px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    /* Garage */
+    .garage-panel {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: 30px;
+      overflow: hidden;
+      padding: clamp(24px, 5vw, 55px);
+      border: 1px solid rgba(231,183,90,.22);
+      border-radius: 20px;
+      background:
+        radial-gradient(ellipse at 80% 48%, rgba(231,183,90,.12), transparent 40%),
+        linear-gradient(135deg, #171b22, #10141b 70%);
+    }
+
+    .garage-copy { position: relative; z-index: 2; }
+
+    .garage-copy h3 {
+      margin: 0;
+      font-size: clamp(30px, 4vw, 47px);
+      line-height: 1.02;
+      letter-spacing: -1.5px;
+    }
+
+    .garage-copy h3 span { color: var(--gold); }
+
+    .garage-copy p {
+      max-width: 440px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    .car-specs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 22px;
+    }
+
+    .car-specs span {
+      padding: 9px 11px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: #d6d8dc;
+      font-size: 11px;
+    }
+
+    .garage-art {
+      width: 100%;
+      max-width: 540px;
+      justify-self: end;
+      filter: drop-shadow(0 20px 30px rgba(0,0,0,.35));
+    }
+
+    .garage-note {
+      display: block;
+      margin-top: 15px;
+      color: #858e9b;
+      font-size: 10px;
+    }
+
+    /* Missions */
+    .mission-section {
+      border-top: 1px solid rgba(255,255,255,.07);
+      background: #0d1118;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0 0 22px;
+    }
+
+    .filter-btn {
+      padding: 9px 13px;
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      background: transparent;
+      color: #b9c0ca;
+      cursor: pointer;
+      font-size: 11px;
+      transition: .2s ease;
+    }
+
+    .filter-btn:hover,
+    .filter-btn.active {
+      border-color: var(--gold);
+      background: rgba(231,183,90,.1);
+      color: var(--gold-light);
+    }
+
+    .mission-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .mission-card {
+      position: relative;
+      min-height: 180px;
+      overflow: hidden;
+      padding: 23px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background:
+        radial-gradient(circle at 100% 0%, rgba(231,183,90,.12), transparent 33%),
+        linear-gradient(135deg, #171c25, #10141b);
+      transition: .2s ease;
+    }
+
+    .mission-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(231,183,90,.42);
+    }
+
+    .mission-card[hidden] { display: none !important; }
+
+    .mission-number {
+      color: var(--gold);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 2px;
+    }
+
+    .mission-card h3 {
+      margin: 12px 0 8px;
+      font-size: 20px;
+    }
+
+    .mission-card p {
+      max-width: 470px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .mission-type {
+      display: inline-block;
+      margin-top: 15px;
+      color: #dfc58e;
+      font-size: 10px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .film-note {
+      margin: 18px 0 0;
+      color: #929aa5;
+      font-size: 11px;
+      line-height: 1.7;
+    }
+
+    /* Vision */
+    .vision-wrap {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .vision-list {
+      display: grid;
+      gap: 11px;
+    }
+
+    .vision-item {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(255,255,255,.025);
+    }
+
+    .vision-check {
+      flex: 0 0 27px;
+      width: 27px;
+      height: 27px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      background: rgba(231,183,90,.12);
+      color: var(--gold-light);
+      font-size: 13px;
+    }
+
+    .vision-item strong { display: block; font-size: 13px; }
+    .vision-item small { display: block; margin-top: 4px; color: var(--muted); font-size: 11px; }
+
+    .concept-callout {
+      padding: 25px;
+      border: 1px solid rgba(231,183,90,.28);
+      border-radius: 15px;
+      background: linear-gradient(135deg, rgba(231,183,90,.1), rgba(255,255,255,.02));
+    }
+
+    .concept-callout h3 {
+      margin: 0 0 11px;
+      font-size: 21px;
+    }
+
+    .concept-callout p {
+      margin: 0;
+      color: #bbc1c9;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    /* Footer */
+    footer {
+      padding: 30px 0;
+      border-top: 1px solid var(--line);
+      background: #080a0e;
+    }
+
+    .footer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .footer-copy {
+      color: #89919d;
+      font-size: 11px;
+      line-height: 1.7;
+    }
+
+    .footer-copy strong { color: var(--gold-light); }
+
+    .back-top {
+      color: var(--gold-light);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    /* Modal */
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(0,0,0,.76);
+      backdrop-filter: blur(9px);
+    }
+
+    .modal.show { display: flex; }
+
+    .modal-panel {
+      position: relative;
+      width: min(520px, 100%);
+      padding: 30px;
+      border: 1px solid rgba(231,183,90,.35);
+      border-radius: 18px;
+      background: linear-gradient(145deg, #1b2029, #0d1118);
+      box-shadow: 0 25px 100px rgba(0,0,0,.5);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 13px;
+      right: 13px;
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: rgba(255,255,255,.05);
+      color: white;
+      cursor: pointer;
+      font-size: 19px;
+    }
+
+    .modal-panel h2 {
+      margin: 0 40px 12px 0;
+      font-size: 27px;
+    }
+
+    .modal-panel p {
+      margin: 0;
+      color: #b7bec8;
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    .modal-badge {
+      display: inline-block;
+      margin-bottom: 14px;
+      color: var(--gold);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 2px;
+    }
+
+    /* Responsive */
+    @media (max-width: 850px) {
+      .feature-grid { grid-template-columns: repeat(2, 1fr); }
+      .hero { min-height: 720px; }
+      .hero-art { width: 125%; opacity: .7; }
+      .garage-panel { grid-template-columns: 1fr; }
+      .garage-art { justify-self: center; max-width: 600px; }
+    }
+
+    @media (max-width: 700px) {
+      .container { width: min(var(--width), calc(100% - 30px)); }
+      .nav-wrap { min-height: 68px; }
+      .menu-toggle { display: grid; place-items: center; }
+      .nav-links {
+        position: absolute;
+        top: 76px;
+        left: 15px;
+        right: 15px;
+        display: none;
+        align-items: stretch;
+        flex-direction: column;
+        gap: 0;
+        padding: 9px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: rgba(13,17,24,.97);
+        box-shadow: 0 20px 50px rgba(0,0,0,.35);
+      }
+
+      .nav-links.open { display: flex; }
+      .nav-links a { padding: 13px; }
+      .nav-cta { text-align: center; margin-top: 4px; }
+
+      .hero {
+        min-height: 760px;
+        align-items: flex-start;
+        padding: 145px 0 100px;
+      }
+
+      .hero-art {
+        width: 165%;
+        height: 72%;
+        top: auto;
+        bottom: 0;
+        right: -43%;
+        opacity: .78;
+      }
+
+      .hero::after {
+        background:
+          linear-gradient(180deg, #090b10 0%, rgba(9,11,16,.92) 38%, rgba(9,11,16,.18) 78%, #090b10 100%),
+          linear-gradient(90deg, rgba(9,11,16,.35), transparent);
+      }
+
+      h1 { letter-spacing: -3px; }
+      .hero-copy { max-width: 470px; }
+      .hero-stamp { right: 15px; bottom: 22px; }
+      .section { padding: 75px 0; }
+      .section-head { align-items: flex-start; flex-direction: column; }
+      .district-grid { grid-template-columns: 1fr; }
+      .district-art { height: 205px; }
+      .mission-grid { grid-template-columns: 1fr; }
+      .vision-wrap { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 430px) {
+      .brand-note { font-size: 8px; }
+      .hero-actions .button { width: 100%; }
+      .hero-tags { gap: 6px; }
+      .hero-tags span { font-size: 9px; }
+      .feature-grid { grid-template-columns: 1fr 1fr; gap: 9px; }
+      .feature-card { min-height: 185px; padding: 15px; }
+      .garage-panel { padding: 22px; }
+      .footer-row { align-items: flex-start; flex-direction: column; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="scroll-progress" id="progress"></div>
+
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="#home" aria-label="Dubai Empire መነሻ">
+        <span class="brand-mark">DE</span>
+        <span>
+          <span class="brand-name">DUBAI <span>EMPIRE</span></span>
+          <span class="brand-note">OPEN-WORLD GAME CONCEPT</span>
+        </span>
+      </a>
+
+      <button class="menu-toggle" id="menu-toggle"
+              aria-label="ምናሌ ክፈት" aria-expanded="false"
+              aria-controls="nav-links">☰</button>
+
+      <nav class="nav-links" id="nav-links">
+        <a href="#world">ዓለም</a>
+        <a href="#garage">ጋራዥ</a>
+        <a href="#missions">ሚሽኖች</a>
+        <a href="#vision">ራዕይ</a>
+        <a class="nav-cta" href="#missions">ጉዞውን ጀምር <span>↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <svg class="hero-art" viewBox="0 0 1440 850" preserveAspectRatio="xMidYMid slice"
+           role="img" aria-label="የዱባይ ከተማ እና የስፖርት መኪና ምስል">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#182a3a"/>
+            <stop offset=".57" stop-color="#b47d61"/>
+            <stop offset="1" stop-color="#e0a66c"/>
+          </linearGradient>
+          <linearGradient id="tower" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#32475a"/>
+            <stop offset=".45" stop-color="#9cb3bc"/>
+            <stop offset=".58" stop-color="#536e80"/>
+            <stop offset="1" stop-color="#26394b"/>
+          </linearGradient>
+          <linearGradient id="road" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#32363a"/>
+            <stop offset="1" stop-color="#101318"/>
+          </linearGradient>
+          <linearGradient id="carPaint" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#ffe2a0"/>
+            <stop offset=".45" stop-color="#bf8939"/>
+            <stop offset="1" stop-color="#63451f"/>
+          </linearGradient>
+          <radialGradient id="sun">
+            <stop offset="0" stop-color="#ffe8b2" stop-opacity=".9"/>
+            <stop offset="1" stop-color="#f5b46d" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+
+        <rect width="1440" height="850" fill="url(#sky)"/>
+        <circle cx="1120" cy="290" r="210" fill="url(#sun)"/>
+        <circle cx="1120" cy="290" r="55" fill="#f4c58d" opacity=".45"/>
+
+        <path d="M0 570 Q330 525 600 565 T1440 535 V850 H0Z"
+              fill="#473b38" opacity=".7"/>
+
+        <g fill="#233343" opacity=".88">
+          <path d="M0 590V465h72v125h26V410h80v180h28V465h62v125h32V440h100v150h38V480h80v110h52V430h90v160h38V470h92v120h48V440h87v150h45V500h100v90h38V458h93v132h48V475h112v115h60V430h86v160h60V485h76v105h50V850H0Z"/>
+        </g>
+
+        <g fill="#f4c77f" opacity=".48">
+          <path d="M44 490h5v11h-5zm18 0h5v11h-5zm-18 24h5v11h-5zm18 0h5v11h-5z"/>
+          <path d="M181 442h6v13h-6zm18 0h6v13h-6zm-18 27h6v13h-6zm18 0h6v13h-6z"/>
+          <path d="M365 467h6v12h-6zm19 0h6v12h-6zm-19 24h6v12h-6zm19 0h6v12h-6z"/>
+          <path d="M690 462h6v13h-6zm20 0h6v13h-6zm-20 24h6v13h-6zm20 0h6v13h-6z"/>
+          <path d="M1230 463h6v13h-6zm20 0h6v13h-6zm-20 25h6v13h-6zm20 0h6v13h-6z"/>
+        </g>
+
+        <!-- ረጅም የከተማ ማማ -->
+        <path d="M1038 590
+                 L1051 433 L1065 371 L1070 288 L1085 222
+                 L1092 151 L1106 97 L1118 40 L1128 98
+                 L1147 156 L1151 223 L1168 290 L1172 373
+                 L1190 434 L1204 590Z"
+              fill="url(#tower)" stroke="#d8e0dc" stroke-opacity=".28" stroke-width="2"/>
+        <path d="M1105 590 L1118 42 L1134 590Z" fill="#d4d8d0" opacity=".17"/>
+        <path d="M1060 430h124M1070 370h100M1084 288h84M1092 222h66M1100 155h45"
+              stroke="#f1d6a6" stroke-opacity=".38" stroke-width="3"/>
+
+        <!-- መንገድ -->
+        <path d="M430 560 L1000 560 L1440 850 H0Z" fill="url(#road)"/>
+        <path d="M690 560 L748 560 L560 850 H470Z" fill="#e4bf75" opacity=".52"/>
+        <path d="M770 560 L790 560 L970 850 H930Z" fill="#e4bf75" opacity=".4"/>
+        <path d="M482 618 L534 618 L494 684 L445 684Z" fill="#eee1bd" opacity=".6"/>
+        <path d="M390 740 L460 740 L424 820 L360 820Z" fill="#eee1bd" opacity=".55"/>
+
+        <!-- ወርቃማ ስፖርት መኪና -->
+        <ellipse cx="747" cy="724" rx="178" ry="27" fill="#050609" opacity=".58"/>
+        <path d="M584 704 L615 658 Q636 633 691 625
+                 L744 589 Q784 573 837 601
+                 L886 643 Q921 654 943 690
+                 L929 725 L602 725Z"
+              fill="url(#carPaint)" stroke="#f6d997" stroke-opacity=".75" stroke-width="3"/>
+        <path d="M661 652 L700 618 Q730 600 770 600
+                 Q809 600 840 635 L867 656Z"
+              fill="#182733" stroke="#d4c49f" stroke-opacity=".55" stroke-width="3"/>
+        <path d="M746 604 L751 653" stroke="#c3cbd0" stroke-opacity=".4" stroke-width="3"/>
+        <path d="M600 686 L646 675 L636 695 L586 704Z" fill="#fff1bd"/>
+        <path d="M892 675 L932 688 L938 705 L889 694Z" fill="#ff5248"/>
+        <path d="M616 715h63M855 715h61" stroke="#17191d" stroke-width="12" stroke-linecap="round"/>
+        <path d="M648 727v12m234-12v12" stroke="#11151a" stroke-width="15" stroke-linecap="round"/>
+
+        <rect y="817" width="1440" height="33" fill="#090b10"/>
+      </svg>
+
+      <div class="container hero-content">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> DUBAI · GAME CONCEPT</div>
+        <h1>THE CITY<br>IS <span>YOURS.</span></h1>
+        <p class="hero-copy">
+          የሌሊት መንገዶችን፣ የቅንጦት መኪናዎችንና የበረሃ ጀብዱን
+          የሚያቀላቅል የዱባይ ክፍት ዓለም ጌም ጽንሰ-ሀሳብ።
+        </p>
+
+        <div class="hero-actions">
+          <a class="button button-primary" href="#missions">የሚሽኖቹን ተመልከት <span>↗</span></a>
+          <button class="button button-secondary" type="button" data-open-modal>
+            ስለ ፕሮጀክቱ <span>＋</span>
+          </button>
+        </div>
+
+        <div class="hero-tags">
+          <span><b>01</b> OPEN WORLD</span>
+          <span><b>02</b> DUBAI</span>
+          <span><b>03</b> ORIGINAL STORY</span>
+        </div>
+      </div>
+
+      <div class="hero-stamp">
+        <strong>FICTIONAL GAME CONCEPT</strong>
+        እውነተኛ የጌም ማውረጃ አይደለም
+      </div>
+    </section>
+
+    <section class="section" id="world">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">01 — EXPLORE THE CITY</div>
+            <h2 class="section-title">ዱባይን <span>በአዲስ ዓይን</span></h2>
+            <p class="section-copy">
+              ከሰማይ ጠቀስ ህንፃዎች እስከ የአሸዋ ኮረብታዎች፤
+              የጌሙ ዓለም በሶስት የተለያዩ አካባቢዎች ይከፈላል።
+            </p>
+          </div>
+        </div>
+
+        <div class="district-grid">
+          <article class="district-card">
+            <div class="district-art downtown">
+              <span class="art-label">01 / THE SKYLINE</span>
+            </div>
+            <div class="district-info">
+              <h3>Downtown Dubai</h3>
+              <p>የከተማው ልብ፤ ረጃጅም ማማዎች፣ የሌሊት መብራቶችና ሰፊ ጎዳናዎች።</p>
+            </div>
+          </article>
+
+          <article class="district-card">
+            <div class="district-art marina">
+              <span class="art-label">02 / THE COAST</span>
+            </div>
+            <div class="district-info">
+              <h3>Marina & Palm</h3>
+              <p>የባህር ዳርቻ፣ ጀልባዎችና የቅንጦት ሰፈሮች ያሉበት የውሃ ዳርቻ።</p>
+            </div>
+          </article>
+
+          <article class="district-card">
+            <div class="district-art desert">
+              <span class="art-label">03 / THE DUNES</span>
+            </div>
+            <div class="district-info">
+              <h3>Red Desert</h3>
+              <p>በአሸዋ ላይ የመኪና ፈተና፣ የጠፉ መንገዶችና የፀሐይ መጥለቅ ጀብዱ።</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section features-section">
+      <div class="container">
+        <div class="section-kicker">02 — BUILT FOR ADVENTURE</div>
+        <h2 class="section-title">ከተማው የአንተ <span>መድረክ</span> ነው</h2>
+        <p class="section-copy">
+          ይህ የጌም እቅድ የሚያሳየው የሚፈለገውን የጨዋታ ባህሪ ነው።
+        </p>
+
+        <div class="feature-grid">
+          <article class="feature-card">
+            <div class="feature-icon">⌖</div>
+            <h3>ክፍት ዓለም</h3>
+            <p>በከተማው፣ በወደቡና በበረሃው መካከል በነፃነት መንቀሳቀስ።</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon">↗</div>
+            <h3>የመኪና ውድድር</h3>
+            <p>የፍጥነት፣ የመንዳትና የመኪና ማሻሻያ የጌም ሀሳብ።</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon">✦</div>
+            <h3>ኦሪጅናል ሚሽኖች</h3>
+            <p>በድርጊት፣ በማሳደድና በምርመራ የፊልም ዘውጎች የተነሳሱ አዲስ ታሪኮች።</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon">◷</div>
+            <h3>ቀንና ሌሊት</h3>
+            <p>የዱባይ መብራቶችና የበረሃው ሰፊ እይታ የሚለዋወጡበት ዓለም።</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="garage">
+      <div class="container">
+        <div class="section-kicker">03 — THE GARAGE</div>
+        <div class="garage-panel">
+          <div class="garage-copy">
+            <h3>የመንገዱ<br><span>ንጉሥ።</span></h3>
+            <p>
+              “Falcon GT” ለዚህ ጽንሰ-ሀሳብ የተፈጠረ ምናባዊ መኪና ነው።
+              ቀለሙን፣ ጎማውንና የመንዳት ስሜቱን በጋራዥ ውስጥ ማሻሻል
+              የጌሙ ዕቅድ ነው።
+            </p>
+            <div class="car-specs">
+              <span>SPORT CLASS</span>
+              <span>GOLD EDITION</span>
+              <span>CONCEPT VEHICLE</span>
+            </div>
+            <small class="garage-note">የመኪናው ንድፍ ምናባዊ ነው፤ የእውነተኛ ብራንድ ምስል አይደለም።</small>
+          </div>
+
+          <svg class="garage-art" viewBox="0 0 600 310" role="img" aria-label="ምናባዊ ወርቃማ ስፖርት መኪና">
+            <defs>
+              <linearGradient id="goldCar" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#ffe8ae"/>
+                <stop offset=".48" stop-color="#d49d46"/>
+                <stop offset="1" stop-color="#77501e"/>
+              </linearGradient>
+              <linearGradient id="glassCar" x1="0" y1="0" x2="0" y2="1">
+                <stop stop-color="#88a7b6"/>
+                <stop offset="1" stop-color="#172632"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="304" cy="253" rx="245" ry="30" fill="#000" opacity=".4"/>
+            <path d="M66 222 L95 178 Q111 155 176 147 L239 101
+                     Q269 82 343 91 L415 122 Q467 129 499 178
+                     L531 209 L519 243 L75 243Z"
+                  fill="url(#goldCar)" stroke="#ffe5a2" stroke-opacity=".7" stroke-width="3"/>
+            <path d="M147 163 L202 119 Q228 103 269 103
+                     L342 107 Q370 111 410 150 L427 166Z"
+                  fill="url(#glassCar)" stroke="#e5d3ad" stroke-opacity=".45" stroke-width="3"/>
+            <path d="M270 105 L266 164" stroke="#f5ddb0" stroke-opacity=".4" stroke-width="3"/>
+            <path d="M98 188 L154 179 L141 198 L83 208Z" fill="#fff1c6"/>
+            <path d="M461 178 L511 192 L521 208 L461 199Z" fill="#ff5048"/>
+            <path d="M131 244 L184 244 M421 244 L478 244"
+                  stroke="#101318" stroke-width="18" stroke-linecap="round"/>
+            <path d="M91 213 Q300 187 520 213" fill="none" stroke="#fff4d7" stroke-opacity=".25" stroke-width="2"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section mission-section" id="missions">
+      <div class="container">
+        <div class="section-kicker">04 — STORY MISSIONS</div>
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">የራሳችን <span>ታሪኮች</span></h2>
+            <p class="section-copy">
+              በድርጊትና በጀብዱ ፊልሞች ዘውግ የተነሳሱ ናቸው፤
+              ታሪኮቹና ገፀ-ባህሪያቱ ግን አዲስ ናቸው።
+            </p>
+          </div>
+        </div>
+
+        <div class="filters" aria-label="የሚሽን ማጣሪያ">
+          <button class="filter-btn active" type="button" data-filter="all">ሁሉም</button>
+          <button class="filter-btn" type="button" data-filter="drive">ውድድር</button>
+          <button class="filter-btn" type="button" data-filter="stealth">ምርመራ</button>
+          <button class="filter-btn" type="button" data-filter="rescue">ማዳን</button>
+        </div>
+
+        <div class="mission-grid">
+          <article class="mission-card" data-kind="drive">
+            <div class="mission-number">MISSION 01 · DRIVING</div>
+            <h3>Midnight Run</h3>
+            <p>የሌሊት ውድድር ወደ ያልታሰበ ማሳደድ ይቀየራል። መድረሻህን ከጠላቶች ቀድመህ ድረስ።</p>
+            <span class="mission-type">RACING · ACTION</span>
+          </article>
+
+          <article class="mission-card" data-kind="stealth">
+            <div class="mission-number">MISSION 02 · INVESTIGATION</div>
+            <h3>The Glass Tower</h3>
+            <p>በከፍተኛ ህንፃ ውስጥ የተደበቀ ማስረጃ ፈልግና ከመታወቅህ በፊት ውጣ።</p>
+            <span class="mission-type">MYSTERY · STEALTH</span>
+          </article>
+
+          <article class="mission-card" data-kind="rescue">
+            <div class="mission-number">MISSION 03 · RESCUE</div>
+            <h3>Last Light</h3>
+            <p>ፀሐይ ከመጥለቋ በፊት ወደ ሩቅ የበረሃ ካምፕ ደርሰህ የጠፋውን አብራሪ ፈልግ።</p>
+            <span class="mission-type">RESCUE · ADVENTURE</span>
+          </article>
+
+          <article class="mission-card" data-kind="drive">
+            <div class="mission-number">MISSION 04 · DELIVERY</div>
+            <h3>Harbor Switch</h3>
+            <p>በወደቡ ያለውን ሚስጥራዊ ጭነት አድርስ፤ መንገዱን በራስህ መርጠህ ውጣ።</p>
+            <span class="mission-type">CHASE · ACTION</span>
+          </article>
+        </div>
+
+        <p class="film-note">
+          ማስታወሻ፦ እነዚህ ሚሽኖች የጽንሰ-ሀሳብ ምሳሌዎች ናቸው፤ ከማንኛውም ፊልም ታሪክ ወይም ትዕይንት በቀጥታ የተቀዱ አይደሉም።
+        </p>
+      </div>
+    </section>
+
+    <section class="section" id="vision">
+      <div class="container">
+        <div class="section-kicker">05 — THE VISION</div>
+        <div class="vision-wrap">
+          <div>
+            <h2 class="section-title">ከሀሳብ ወደ <span>ጨዋታ</span></h2>
+            <p class="section-copy">
+              ይህ ገጽ የጌሙን ሀሳብ የሚያሳይ የድረ-ገጽ ናሙና ነው።
+              የሚከተሉት ነጥቦች የፕሮጀክቱን እቅድ ያሳያሉ፤
+              ጌሙ አሁን ለማውረድ ዝግጁ አይደለም።
+            </p>
+          </div>
+
+          <div class="vision-list">
+            <div class="vision-item">
+              <span class="vision-check">01</span>
+              <span><strong>የከተማ ንድፍ</strong><small>Dubai-inspired districts and roads</small></span>
+            </div>
+            <div class="vision-item">
+              <span class="vision-check">02</span>
+              <span><strong>የመኪና ጨዋታ</strong><small>Driving, racing and customization concept</small></span>
+            </div>
+            <div class="vision-item">
+              <span class="vision-check">03</span>
+              <span><strong>ኦሪጅናል ታሪክ</strong><small>New characters and film-genre inspiration</small></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="concept-callout" style="margin-top:28px">
+          <h3>ግልጽ ማስታወሻ</h3>
+          <p>
+            “Dubai Empire” ምናባዊ የጌም ጽንሰ-ሀሳብ ነው፤ ይህ ድረ-ገጽ የጌም ፋይል ወይም APK አያቀርብም።
+            ከRockstar Games፣ GTA ወይም ከማንኛውም የፊልም ድርጅት ጋር ግንኙነት የለውም።
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-row">
+      <div class="footer-copy">
+        <strong>DUBAI EMPIRE</strong> · የጌም ጽንሰ-ሀሳብ<br>
+        © <span id="year"></span> · የድረ-ገጽ ናሙና
+      </div>
+      <a class="back-top" href="#home">ወደ ላይ ተመለስ ↑</a>
+    </div>
+  </footer>
+
+  <div class="modal" id="concept-modal" aria-hidden="true">
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button class="modal-close" type="button" data-close-modal aria-label="ዝጋ">×</button>
+      <span class="modal-badge">PROJECT CONCEPT</span>
+      <h2 id="modal-title">ይህ ፕሮጀክት ምንድነው?</h2>
+      <p>
+        ይህ የዱባይ አካባቢ፣ የመኪና ጉዞና ኦሪጅናል የድርጊት ታሪክ የሚያሳይ
+        የጌም ሀሳብ ነው። ድረ-ገጹ የሚሰራ ማሳያ ነው፤ ሙሉ ጌም ወይም
+        የማውረድ አገናኝ አይደለም።
+      </p>
+    </div>
+  </div>
+
+  <script>
+    // የሞባይል ምናሌ
+    const menuButton = document.getElementById("menu-toggle");
+    const nav = document.getElementById("nav-links");
+
+    menuButton.addEventListener("click", function () {
+      const isOpen = nav.classList.toggle("open");
+      menuButton.setAttribute("aria-expanded", String(isOpen));
+      menuButton.textContent = isOpen ? "×" : "☰";
+    });
+
+    nav.querySelectorAll("a").forEach(function (link) {
+      link.addEventListener("click", function () {
+        nav.classList.remove("open");
+        menuButton.setAttribute("aria-expanded", "false");
+        menuButton.textContent = "☰";
+      });
+    });
+
+    // የሚሽን ማጣሪያ
+    const filterButtons = document.querySelectorAll(".filter-btn");
+    const missionCards = document.querySelectorAll(".mission-card");
+
+    filterButtons.forEach(function (button) {
+      button.addEventListener("click", function () {
+        const selected = button.dataset.filter;
+
+        filterButtons.forEach(function (item) {
+          item.classList.toggle("active", item === button);
+        });
+
+        missionCards.forEach(function (card) {
+          card.hidden = selected !== "all" && card.dataset.kind !== selected;
+        });
+      });
+    });
+
+    // የፕሮጀክት መረጃ መስኮት
+    const modal = document.getElementById("concept-modal");
+    const openModalButton = document.querySelector("[data-open-modal]");
+    const closeModalButton = document.querySelector("[data-close-modal]");
+
+    function openModal() {
+      modal.classList.add("show");
+      modal.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+      closeModalButton.focus();
+    }
+
+    function closeModal() {
+      modal.classList.remove("show");
+      modal.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+      openModalButton.focus();
+    }
+
+    openModalButton.addEventListener("click", openModal);
+    closeModalButton.addEventListener("click", closeModal);
+
+    modal.addEventListener("click", function (event) {
+      if (event.target === modal) closeModal();
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && modal.classList.contains("show")) {
+        closeModal();
+      }
+    });
+
+    // የገጽ እድገት መለኪያ
+    const progress = document.getElementById("progress");
+
+    function updateProgress() {
+      const page = document.documentElement;
+      const available = page.scrollHeight - window.innerHeight;
+      const amount = available > 0 ? window.scrollY / available : 0;
+      progress.style.transform = "scaleX(" + amount + ")";
+    }
+
+    window.addEventListener("scroll", updateProgress, { passive: true });
+    window.addEventListener("resize", updateProgress);
+    updateProgress();
+
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
