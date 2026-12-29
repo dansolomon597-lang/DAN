@@ -1,1423 +1,331 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="am">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#090b10">
-  <meta name="description" content="Dubai Empire — የዱባይ ክፍት ዓለም ጌም ጽንሰ-ሀሳብ።">
-  <title>DUBAI EMPIRE — Game Concept</title>
-
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>አዲስ ከተማ 3D - Open World Prototype</title>
   <style>
-    :root {
-      --bg: #090b10;
-      --panel: #11151d;
-      --panel-2: #171d28;
-      --text: #f5f2e9;
-      --muted: #a5adba;
-      --gold: #e7b75a;
-      --gold-light: #ffe2a0;
-      --line: rgba(255,255,255,.11);
-      --width: 1160px;
-    }
-
-    * { box-sizing: border-box; }
-
-    html {
-      scroll-behavior: smooth;
-      scroll-padding-top: 90px;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      margin: 0;
-      min-width: 320px;
-      overflow-x: hidden;
-      background:
-        radial-gradient(ellipse at 80% 5%, rgba(52,78,104,.16), transparent 35%),
-        var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: #0b0f17;
+      color: #f3f6fb;
+      font-family: system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+      user-select: none;
     }
-
-    body::before {
-      content: "";
+    #hud {
       position: fixed;
-      inset: 0;
-      z-index: -1;
+      inset: 16px;
       pointer-events: none;
-      opacity: .13;
-      background-image:
-        linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
-      background-size: 54px 54px;
-      mask-image: linear-gradient(to bottom, black, transparent 75%);
-    }
-
-    a { color: inherit; text-decoration: none; }
-    button { font: inherit; }
-
-    .container {
-      width: min(var(--width), calc(100% - 40px));
-      margin-inline: auto;
-    }
-
-    .scroll-progress {
-      position: fixed;
-      inset: 0 auto auto 0;
-      z-index: 100;
-      width: 100%;
-      height: 3px;
-      background: var(--gold);
-      transform: scaleX(0);
-      transform-origin: left;
-      pointer-events: none;
-    }
-
-    /* Header */
-    .site-header {
-      position: fixed;
-      inset: 3px 0 auto;
-      z-index: 50;
-      border-bottom: 1px solid rgba(255,255,255,.08);
-      background: rgba(9,11,16,.8);
-      backdrop-filter: blur(18px);
-    }
-
-    .nav-wrap {
-      min-height: 76px;
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 24px;
+      align-items: flex-start;
+      z-index: 10;
     }
-
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 11px;
-      flex-shrink: 0;
+    .panel {
+      background: rgba(12, 18, 30, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(8px);
+      border-radius: 12px;
+      padding: 12px 16px;
+      line-height: 1.5;
     }
-
-    .brand-mark {
-      width: 42px;
-      height: 42px;
-      display: grid;
-      place-items: center;
-      border: 1px solid rgba(231,183,90,.7);
-      border-radius: 13px;
-      color: var(--gold-light);
-      font-size: 14px;
-      font-weight: 900;
-      letter-spacing: -1px;
-      background: linear-gradient(145deg, rgba(231,183,90,.2), rgba(231,183,90,.03));
-      box-shadow: 0 0 24px rgba(231,183,90,.1);
-    }
-
-    .brand-name {
-      display: block;
+    .title { font-weight: 800; font-size: 16px; color: #38bdf8; }
+    .stat { font-size: 14px; }
+    .controls {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(12, 18, 30, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 10px 16px;
       font-size: 13px;
-      font-weight: 900;
-      letter-spacing: 2px;
+      color: #cbd5e1;
+      z-index: 10;
+      text-align: center;
     }
-
-    .brand-name span { color: var(--gold); }
-
-    .brand-note {
-      display: block;
-      margin-top: 3px;
-      color: var(--muted);
-      font-size: 9px;
-      letter-spacing: 1.7px;
-    }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: clamp(16px, 3vw, 34px);
-      color: #c5c9cf;
-      font-size: 13px;
-    }
-
-    .nav-links a:not(.nav-cta):hover { color: var(--gold-light); }
-
-    .nav-cta {
-      padding: 11px 16px;
-      border: 1px solid rgba(231,183,90,.48);
-      border-radius: 9px;
-      color: var(--gold-light);
-      transition: .2s ease;
-    }
-
-    .nav-cta:hover {
-      background: var(--gold);
-      color: #14110a;
-    }
-
-    .menu-toggle {
+    .touch-pad {
+      position: fixed;
+      bottom: 70px;
+      left: 16px;
+      right: 16px;
       display: none;
-      width: 43px;
-      height: 43px;
-      border: 1px solid var(--line);
-      border-radius: 11px;
-      background: var(--panel);
-      color: white;
-      font-size: 22px;
-      cursor: pointer;
-    }
-
-    /* Hero */
-    .hero {
-      position: relative;
-      isolation: isolate;
-      min-height: 760px;
-      display: flex;
-      align-items: center;
-      overflow: hidden;
-      padding: 130px 0 105px;
-      background:
-        radial-gradient(ellipse at 80% 53%, rgba(216,153,73,.14), transparent 38%),
-        linear-gradient(180deg, #101923 0%, #121720 60%, #090b10 100%);
-    }
-
-    .hero-art {
-      position: absolute;
-      z-index: 0;
-      inset: 0 0 0 auto;
-      width: min(100%, 1450px);
-      height: 100%;
-      opacity: .9;
-      pointer-events: none;
-    }
-
-    .hero::after {
-      content: "";
-      position: absolute;
-      z-index: 1;
-      inset: 0;
-      pointer-events: none;
-      background:
-        linear-gradient(90deg, #090b10 2%, rgba(9,11,16,.92) 26%, rgba(9,11,16,.36) 62%, rgba(9,11,16,.13)),
-        linear-gradient(0deg, #090b10 0%, transparent 24%, transparent 75%, rgba(9,11,16,.2));
-    }
-
-    .hero-content {
-      position: relative;
-      z-index: 2;
-      width: 100%;
-    }
-
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      margin-bottom: 23px;
-      color: var(--gold-light);
-      font-size: 11px;
-      font-weight: 750;
-      letter-spacing: 2px;
-    }
-
-    .eyebrow-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--gold);
-      box-shadow: 0 0 14px var(--gold);
-    }
-
-    h1 {
-      max-width: 720px;
-      margin: 0;
-      font-size: clamp(54px, 9vw, 112px);
-      line-height: .9;
-      letter-spacing: -5px;
-      font-weight: 950;
-    }
-
-    h1 span {
-      color: var(--gold);
-      text-shadow: 0 0 35px rgba(231,183,90,.17);
-    }
-
-    .hero-copy {
-      max-width: 540px;
-      margin: 25px 0 0;
-      color: #c0c5cd;
-      font-size: clamp(15px, 1.6vw, 18px);
-      line-height: 1.85;
-    }
-
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-top: 32px;
-    }
-
-    .button {
-      min-height: 49px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 9px;
-      padding: 0 19px;
-      border: 1px solid transparent;
-      border-radius: 9px;
-      cursor: pointer;
-      font-size: 13px;
-      font-weight: 800;
-      transition: transform .2s ease, background .2s ease, border-color .2s ease;
-    }
-
-    .button:hover { transform: translateY(-2px); }
-
-    .button-primary {
-      background: var(--gold);
-      color: #15120b;
-      box-shadow: 0 8px 30px rgba(231,183,90,.15);
-    }
-
-    .button-primary:hover { background: var(--gold-light); }
-
-    .button-secondary {
-      border-color: rgba(255,255,255,.2);
-      background: rgba(255,255,255,.045);
-      color: var(--text);
-    }
-
-    .button-secondary:hover {
-      border-color: rgba(231,183,90,.65);
-      background: rgba(231,183,90,.08);
-    }
-
-    .hero-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 9px;
-      margin-top: 40px;
-    }
-
-    .hero-tags span {
-      padding: 8px 11px;
-      border: 1px solid rgba(255,255,255,.12);
-      border-radius: 99px;
-      background: rgba(10,13,18,.52);
-      color: #cbd0d5;
-      font-size: 10px;
-      letter-spacing: 1px;
-    }
-
-    .hero-tags b { color: var(--gold-light); }
-
-    .hero-stamp {
-      position: absolute;
-      right: max(28px, calc((100vw - var(--width)) / 2));
-      bottom: 47px;
-      z-index: 2;
-      padding: 13px 16px;
-      border: 1px solid rgba(255,255,255,.15);
-      border-radius: 12px;
-      background: rgba(8,11,16,.68);
-      backdrop-filter: blur(10px);
-      color: #c6ccd4;
-      font-size: 11px;
-      letter-spacing: 1px;
-    }
-
-    .hero-stamp strong {
-      display: block;
-      margin-bottom: 4px;
-      color: var(--gold-light);
-      font-size: 13px;
-    }
-
-    /* Shared section styles */
-    .section { padding: 105px 0; }
-
-    .section-kicker {
-      margin-bottom: 13px;
-      color: var(--gold);
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 2.5px;
-    }
-
-    .section-title {
-      margin: 0;
-      font-size: clamp(32px, 5vw, 55px);
-      line-height: 1.05;
-      letter-spacing: -1.8px;
-    }
-
-    .section-title span { color: var(--gold); }
-
-    .section-copy {
-      max-width: 640px;
-      margin: 16px 0 0;
-      color: var(--muted);
-      font-size: 15px;
-      line-height: 1.8;
-    }
-
-    .section-head {
-      display: flex;
-      align-items: end;
       justify-content: space-between;
-      gap: 24px;
-      margin-bottom: 34px;
+      z-index: 20;
     }
-
-    /* Districts */
-    .district-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 17px;
-    }
-
-    .district-card {
-      overflow: hidden;
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      background: linear-gradient(145deg, #151a23, #0e1219);
-      transition: transform .25s ease, border-color .25s ease;
-    }
-
-    .district-card:hover {
-      transform: translateY(-5px);
-      border-color: rgba(231,183,90,.45);
-    }
-
-    .district-art {
-      position: relative;
-      height: 225px;
-      overflow: hidden;
-      background-color: #192330;
-    }
-
-    .district-art::before,
-    .district-art::after {
-      content: "";
-      position: absolute;
-      pointer-events: none;
-    }
-
-    .district-art.downtown {
-      background:
-        radial-gradient(circle at 75% 22%, rgba(255,216,153,.55), transparent 16%),
-        linear-gradient(180deg, #263b4d 0%, #bd8b62 68%, #332a25 100%);
-    }
-
-    .district-art.downtown::before {
-      inset: 30px 0 0;
-      background:
-        linear-gradient(90deg, transparent 0 7%, #263646 7% 14%, transparent 14% 19%,
-          #304255 19% 28%, transparent 28% 33%, #1c2c3d 33% 43%, transparent 43% 47%,
-          #293d50 47% 56%, transparent 56% 61%, #1d2c3c 61% 72%, transparent 72% 77%,
-          #34495b 77% 89%, transparent 89%);
-      clip-path: polygon(0 36%, 8% 36%, 8% 18%, 15% 18%, 15% 45%, 21% 45%,
-        21% 8%, 28% 8%, 28% 37%, 34% 37%, 34% 25%, 41% 25%, 41% 45%,
-        49% 45%, 49% 0, 55% 0, 55% 42%, 63% 42%, 63% 17%, 71% 17%,
-        71% 39%, 79% 39%, 79% 10%, 87% 10%, 87% 44%, 100% 44%, 100% 100%, 0 100%);
-      opacity: .95;
-    }
-
-    .district-art.downtown::after {
-      inset: auto 0 0;
-      height: 27%;
-      background: linear-gradient(0deg, rgba(11,15,20,.9), transparent);
-    }
-
-    .district-art.desert {
-      background:
-        radial-gradient(circle at 72% 20%, rgba(255,226,160,.75), transparent 13%),
-        linear-gradient(180deg, #9e775c 0%, #e5a563 58%, #513a30 100%);
-    }
-
-    .district-art.desert::before {
-      width: 125%;
-      height: 58%;
-      left: -12%;
-      bottom: -25%;
-      border-radius: 50% 50% 0 0;
-      background: linear-gradient(180deg, #b97849, #603e32);
-      transform: rotate(-6deg);
-    }
-
-    .district-art.desert::after {
-      width: 115%;
-      height: 48%;
-      right: -20%;
-      bottom: -25%;
-      border-radius: 50% 50% 0 0;
-      background: linear-gradient(180deg, #d09254, #765039);
-      transform: rotate(6deg);
-    }
-
-    .district-art.marina {
-      background:
-        radial-gradient(circle at 73% 23%, rgba(255,226,160,.55), transparent 13%),
-        linear-gradient(180deg, #173447 0%, #358197 57%, #db9d65 100%);
-    }
-
-    .district-art.marina::before {
-      inset: 42px 0 0;
-      background:
-        linear-gradient(90deg, transparent 0 5%, #183247 5% 15%, transparent 15% 20%,
-          #29475a 20% 27%, transparent 27% 32%, #1c394d 32% 45%,
-          transparent 45% 49%, #315469 49% 59%, transparent 59% 64%,
-          #183449 64% 77%, transparent 77% 82%, #29475a 82% 93%, transparent 93%);
-      clip-path: polygon(0 43%, 8% 43%, 8% 7%, 16% 7%, 16% 45%, 23% 45%,
-        23% 20%, 30% 20%, 30% 43%, 38% 43%, 38% 0, 46% 0, 46% 47%,
-        55% 47%, 55% 14%, 62% 14%, 62% 44%, 70% 44%, 70% 18%, 78% 18%,
-        78% 44%, 87% 44%, 87% 4%, 94% 4%, 94% 45%, 100% 45%, 100% 100%, 0 100%);
-    }
-
-    .district-art.marina::after {
-      inset: auto 0 0;
-      height: 26%;
-      background: linear-gradient(180deg, rgba(14,39,49,.25), #101922);
-    }
-
-    .art-label {
-      position: absolute;
-      z-index: 2;
-      top: 15px;
-      left: 15px;
-      padding: 7px 9px;
-      border: 1px solid rgba(255,255,255,.23);
-      border-radius: 7px;
-      background: rgba(5,9,14,.42);
-      color: white;
-      font-size: 9px;
-      font-weight: 800;
-      letter-spacing: 1.5px;
-    }
-
-    .district-info { padding: 19px; }
-
-    .district-info h3 {
-      margin: 0;
-      font-size: 19px;
-    }
-
-    .district-info p {
-      margin: 8px 0 0;
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.65;
-    }
-
-    /* Features */
-    .features-section {
-      border-block: 1px solid rgba(255,255,255,.07);
-      background: linear-gradient(180deg, rgba(16,21,29,.9), rgba(11,14,20,.6));
-    }
-
-    .feature-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 13px;
-      margin-top: 35px;
-    }
-
-    .feature-card {
-      min-height: 190px;
-      padding: 21px;
-      border: 1px solid var(--line);
+    .touch-group { display: flex; gap: 10px; }
+    button.tbtn {
+      width: 58px;
+      height: 58px;
       border-radius: 14px;
-      background: rgba(255,255,255,.025);
-      transition: .2s ease;
+      border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(15, 23, 42, 0.82);
+      color: #fff;
+      font-size: 18px;
+      font-weight: 700;
+      touch-action: none;
     }
-
-    .feature-card:hover {
-      transform: translateY(-4px);
-      border-color: rgba(231,183,90,.4);
-      background: rgba(231,183,90,.045);
-    }
-
-    .feature-icon {
-      width: 42px;
-      height: 42px;
-      display: grid;
-      place-items: center;
-      margin-bottom: 20px;
-      border: 1px solid rgba(231,183,90,.3);
-      border-radius: 12px;
-      background: rgba(231,183,90,.08);
-      color: var(--gold-light);
-      font-size: 20px;
-    }
-
-    .feature-card h3 { margin: 0; font-size: 16px; }
-
-    .feature-card p {
-      margin: 9px 0 0;
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.7;
-    }
-
-    /* Garage */
-    .garage-panel {
-      position: relative;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      align-items: center;
-      gap: 30px;
-      overflow: hidden;
-      padding: clamp(24px, 5vw, 55px);
-      border: 1px solid rgba(231,183,90,.22);
-      border-radius: 20px;
-      background:
-        radial-gradient(ellipse at 80% 48%, rgba(231,183,90,.12), transparent 40%),
-        linear-gradient(135deg, #171b22, #10141b 70%);
-    }
-
-    .garage-copy { position: relative; z-index: 2; }
-
-    .garage-copy h3 {
-      margin: 0;
-      font-size: clamp(30px, 4vw, 47px);
-      line-height: 1.02;
-      letter-spacing: -1.5px;
-    }
-
-    .garage-copy h3 span { color: var(--gold); }
-
-    .garage-copy p {
-      max-width: 440px;
-      color: var(--muted);
-      font-size: 14px;
-      line-height: 1.8;
-    }
-
-    .car-specs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 9px;
-      margin-top: 22px;
-    }
-
-    .car-specs span {
-      padding: 9px 11px;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      color: #d6d8dc;
-      font-size: 11px;
-    }
-
-    .garage-art {
-      width: 100%;
-      max-width: 540px;
-      justify-self: end;
-      filter: drop-shadow(0 20px 30px rgba(0,0,0,.35));
-    }
-
-    .garage-note {
-      display: block;
-      margin-top: 15px;
-      color: #858e9b;
-      font-size: 10px;
-    }
-
-    /* Missions */
-    .mission-section {
-      border-top: 1px solid rgba(255,255,255,.07);
-      background: #0d1118;
-    }
-
-    .filters {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin: 0 0 22px;
-    }
-
-    .filter-btn {
-      padding: 9px 13px;
-      border: 1px solid var(--line);
-      border-radius: 99px;
-      background: transparent;
-      color: #b9c0ca;
-      cursor: pointer;
-      font-size: 11px;
-      transition: .2s ease;
-    }
-
-    .filter-btn:hover,
-    .filter-btn.active {
-      border-color: var(--gold);
-      background: rgba(231,183,90,.1);
-      color: var(--gold-light);
-    }
-
-    .mission-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 14px;
-    }
-
-    .mission-card {
-      position: relative;
-      min-height: 180px;
-      overflow: hidden;
-      padding: 23px;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      background:
-        radial-gradient(circle at 100% 0%, rgba(231,183,90,.12), transparent 33%),
-        linear-gradient(135deg, #171c25, #10141b);
-      transition: .2s ease;
-    }
-
-    .mission-card:hover {
-      transform: translateY(-3px);
-      border-color: rgba(231,183,90,.42);
-    }
-
-    .mission-card[hidden] { display: none !important; }
-
-    .mission-number {
-      color: var(--gold);
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 2px;
-    }
-
-    .mission-card h3 {
-      margin: 12px 0 8px;
-      font-size: 20px;
-    }
-
-    .mission-card p {
-      max-width: 470px;
-      margin: 0;
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.7;
-    }
-
-    .mission-type {
-      display: inline-block;
-      margin-top: 15px;
-      color: #dfc58e;
-      font-size: 10px;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-    }
-
-    .film-note {
-      margin: 18px 0 0;
-      color: #929aa5;
-      font-size: 11px;
-      line-height: 1.7;
-    }
-
-    /* Vision */
-    .vision-wrap {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 28px;
-      align-items: start;
-    }
-
-    .vision-list {
-      display: grid;
-      gap: 11px;
-    }
-
-    .vision-item {
-      display: flex;
-      align-items: center;
-      gap: 13px;
-      padding: 16px;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      background: rgba(255,255,255,.025);
-    }
-
-    .vision-check {
-      flex: 0 0 27px;
-      width: 27px;
-      height: 27px;
-      display: grid;
-      place-items: center;
-      border-radius: 8px;
-      background: rgba(231,183,90,.12);
-      color: var(--gold-light);
-      font-size: 13px;
-    }
-
-    .vision-item strong { display: block; font-size: 13px; }
-    .vision-item small { display: block; margin-top: 4px; color: var(--muted); font-size: 11px; }
-
-    .concept-callout {
-      padding: 25px;
-      border: 1px solid rgba(231,183,90,.28);
-      border-radius: 15px;
-      background: linear-gradient(135deg, rgba(231,183,90,.1), rgba(255,255,255,.02));
-    }
-
-    .concept-callout h3 {
-      margin: 0 0 11px;
-      font-size: 21px;
-    }
-
-    .concept-callout p {
-      margin: 0;
-      color: #bbc1c9;
-      font-size: 13px;
-      line-height: 1.8;
-    }
-
-    /* Footer */
-    footer {
-      padding: 30px 0;
-      border-top: 1px solid var(--line);
-      background: #080a0e;
-    }
-
-    .footer-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-    }
-
-    .footer-copy {
-      color: #89919d;
-      font-size: 11px;
-      line-height: 1.7;
-    }
-
-    .footer-copy strong { color: var(--gold-light); }
-
-    .back-top {
-      color: var(--gold-light);
-      font-size: 12px;
-      white-space: nowrap;
-    }
-
-    /* Modal */
-    .modal {
-      position: fixed;
-      inset: 0;
-      z-index: 80;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      background: rgba(0,0,0,.76);
-      backdrop-filter: blur(9px);
-    }
-
-    .modal.show { display: flex; }
-
-    .modal-panel {
-      position: relative;
-      width: min(520px, 100%);
-      padding: 30px;
-      border: 1px solid rgba(231,183,90,.35);
-      border-radius: 18px;
-      background: linear-gradient(145deg, #1b2029, #0d1118);
-      box-shadow: 0 25px 100px rgba(0,0,0,.5);
-    }
-
-    .modal-close {
-      position: absolute;
-      top: 13px;
-      right: 13px;
-      width: 36px;
-      height: 36px;
-      border: 1px solid var(--line);
-      border-radius: 9px;
-      background: rgba(255,255,255,.05);
-      color: white;
-      cursor: pointer;
-      font-size: 19px;
-    }
-
-    .modal-panel h2 {
-      margin: 0 40px 12px 0;
-      font-size: 27px;
-    }
-
-    .modal-panel p {
-      margin: 0;
-      color: #b7bec8;
-      font-size: 14px;
-      line-height: 1.8;
-    }
-
-    .modal-badge {
-      display: inline-block;
-      margin-bottom: 14px;
-      color: var(--gold);
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 2px;
-    }
-
-    /* Responsive */
-    @media (max-width: 850px) {
-      .feature-grid { grid-template-columns: repeat(2, 1fr); }
-      .hero { min-height: 720px; }
-      .hero-art { width: 125%; opacity: .7; }
-      .garage-panel { grid-template-columns: 1fr; }
-      .garage-art { justify-self: center; max-width: 600px; }
-    }
-
-    @media (max-width: 700px) {
-      .container { width: min(var(--width), calc(100% - 30px)); }
-      .nav-wrap { min-height: 68px; }
-      .menu-toggle { display: grid; place-items: center; }
-      .nav-links {
-        position: absolute;
-        top: 76px;
-        left: 15px;
-        right: 15px;
-        display: none;
-        align-items: stretch;
-        flex-direction: column;
-        gap: 0;
-        padding: 9px;
-        border: 1px solid var(--line);
-        border-radius: 14px;
-        background: rgba(13,17,24,.97);
-        box-shadow: 0 20px 50px rgba(0,0,0,.35);
-      }
-
-      .nav-links.open { display: flex; }
-      .nav-links a { padding: 13px; }
-      .nav-cta { text-align: center; margin-top: 4px; }
-
-      .hero {
-        min-height: 760px;
-        align-items: flex-start;
-        padding: 145px 0 100px;
-      }
-
-      .hero-art {
-        width: 165%;
-        height: 72%;
-        top: auto;
-        bottom: 0;
-        right: -43%;
-        opacity: .78;
-      }
-
-      .hero::after {
-        background:
-          linear-gradient(180deg, #090b10 0%, rgba(9,11,16,.92) 38%, rgba(9,11,16,.18) 78%, #090b10 100%),
-          linear-gradient(90deg, rgba(9,11,16,.35), transparent);
-      }
-
-      h1 { letter-spacing: -3px; }
-      .hero-copy { max-width: 470px; }
-      .hero-stamp { right: 15px; bottom: 22px; }
-      .section { padding: 75px 0; }
-      .section-head { align-items: flex-start; flex-direction: column; }
-      .district-grid { grid-template-columns: 1fr; }
-      .district-art { height: 205px; }
-      .mission-grid { grid-template-columns: 1fr; }
-      .vision-wrap { grid-template-columns: 1fr; }
-    }
-
-    @media (max-width: 430px) {
-      .brand-note { font-size: 8px; }
-      .hero-actions .button { width: 100%; }
-      .hero-tags { gap: 6px; }
-      .hero-tags span { font-size: 9px; }
-      .feature-grid { grid-template-columns: 1fr 1fr; gap: 9px; }
-      .feature-card { min-height: 185px; padding: 15px; }
-      .garage-panel { padding: 22px; }
-      .footer-row { align-items: flex-start; flex-direction: column; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      *, *::before, *::after {
-        animation-duration: .01ms !important;
-        transition-duration: .01ms !important;
-      }
+    @media (max-width: 900px) {
+      .touch-pad { display: flex; }
+      .controls { display: none; }
     }
   </style>
 </head>
-
 <body>
-  <div class="scroll-progress" id="progress"></div>
-
-  <header class="site-header">
-    <div class="container nav-wrap">
-      <a class="brand" href="#home" aria-label="Dubai Empire መነሻ">
-        <span class="brand-mark">DE</span>
-        <span>
-          <span class="brand-name">DUBAI <span>EMPIRE</span></span>
-          <span class="brand-note">OPEN-WORLD GAME CONCEPT</span>
-        </span>
-      </a>
-
-      <button class="menu-toggle" id="menu-toggle"
-              aria-label="ምናሌ ክፈት" aria-expanded="false"
-              aria-controls="nav-links">☰</button>
-
-      <nav class="nav-links" id="nav-links">
-        <a href="#world">ዓለም</a>
-        <a href="#garage">ጋራዥ</a>
-        <a href="#missions">ሚሽኖች</a>
-        <a href="#vision">ራዕይ</a>
-        <a class="nav-cta" href="#missions">ጉዞውን ጀምር <span>↗</span></a>
-      </nav>
+  <div id="hud">
+    <div class="panel">
+      <div class="title">አዲስ ከተማ 3D — Open World</div>
+      <div class="stat" id="missionText">ተልዕኮ፡ ወደ ቢጫው ኢላማ ድረስ</div>
+      <div class="stat" id="scoreText">ነጥብ፡ $0 | የተጠናቀቁ፡ 0</div>
     </div>
-  </header>
-
-  <main>
-    <section class="hero" id="home">
-      <svg class="hero-art" viewBox="0 0 1440 850" preserveAspectRatio="xMidYMid slice"
-           role="img" aria-label="የዱባይ ከተማ እና የስፖርት መኪና ምስል">
-        <defs>
-          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#182a3a"/>
-            <stop offset=".57" stop-color="#b47d61"/>
-            <stop offset="1" stop-color="#e0a66c"/>
-          </linearGradient>
-          <linearGradient id="tower" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stop-color="#32475a"/>
-            <stop offset=".45" stop-color="#9cb3bc"/>
-            <stop offset=".58" stop-color="#536e80"/>
-            <stop offset="1" stop-color="#26394b"/>
-          </linearGradient>
-          <linearGradient id="road" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#32363a"/>
-            <stop offset="1" stop-color="#101318"/>
-          </linearGradient>
-          <linearGradient id="carPaint" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#ffe2a0"/>
-            <stop offset=".45" stop-color="#bf8939"/>
-            <stop offset="1" stop-color="#63451f"/>
-          </linearGradient>
-          <radialGradient id="sun">
-            <stop offset="0" stop-color="#ffe8b2" stop-opacity=".9"/>
-            <stop offset="1" stop-color="#f5b46d" stop-opacity="0"/>
-          </radialGradient>
-        </defs>
-
-        <rect width="1440" height="850" fill="url(#sky)"/>
-        <circle cx="1120" cy="290" r="210" fill="url(#sun)"/>
-        <circle cx="1120" cy="290" r="55" fill="#f4c58d" opacity=".45"/>
-
-        <path d="M0 570 Q330 525 600 565 T1440 535 V850 H0Z"
-              fill="#473b38" opacity=".7"/>
-
-        <g fill="#233343" opacity=".88">
-          <path d="M0 590V465h72v125h26V410h80v180h28V465h62v125h32V440h100v150h38V480h80v110h52V430h90v160h38V470h92v120h48V440h87v150h45V500h100v90h38V458h93v132h48V475h112v115h60V430h86v160h60V485h76v105h50V850H0Z"/>
-        </g>
-
-        <g fill="#f4c77f" opacity=".48">
-          <path d="M44 490h5v11h-5zm18 0h5v11h-5zm-18 24h5v11h-5zm18 0h5v11h-5z"/>
-          <path d="M181 442h6v13h-6zm18 0h6v13h-6zm-18 27h6v13h-6zm18 0h6v13h-6z"/>
-          <path d="M365 467h6v12h-6zm19 0h6v12h-6zm-19 24h6v12h-6zm19 0h6v12h-6z"/>
-          <path d="M690 462h6v13h-6zm20 0h6v13h-6zm-20 24h6v13h-6zm20 0h6v13h-6z"/>
-          <path d="M1230 463h6v13h-6zm20 0h6v13h-6zm-20 25h6v13h-6zm20 0h6v13h-6z"/>
-        </g>
-
-        <!-- ረጅም የከተማ ማማ -->
-        <path d="M1038 590
-                 L1051 433 L1065 371 L1070 288 L1085 222
-                 L1092 151 L1106 97 L1118 40 L1128 98
-                 L1147 156 L1151 223 L1168 290 L1172 373
-                 L1190 434 L1204 590Z"
-              fill="url(#tower)" stroke="#d8e0dc" stroke-opacity=".28" stroke-width="2"/>
-        <path d="M1105 590 L1118 42 L1134 590Z" fill="#d4d8d0" opacity=".17"/>
-        <path d="M1060 430h124M1070 370h100M1084 288h84M1092 222h66M1100 155h45"
-              stroke="#f1d6a6" stroke-opacity=".38" stroke-width="3"/>
-
-        <!-- መንገድ -->
-        <path d="M430 560 L1000 560 L1440 850 H0Z" fill="url(#road)"/>
-        <path d="M690 560 L748 560 L560 850 H470Z" fill="#e4bf75" opacity=".52"/>
-        <path d="M770 560 L790 560 L970 850 H930Z" fill="#e4bf75" opacity=".4"/>
-        <path d="M482 618 L534 618 L494 684 L445 684Z" fill="#eee1bd" opacity=".6"/>
-        <path d="M390 740 L460 740 L424 820 L360 820Z" fill="#eee1bd" opacity=".55"/>
-
-        <!-- ወርቃማ ስፖርት መኪና -->
-        <ellipse cx="747" cy="724" rx="178" ry="27" fill="#050609" opacity=".58"/>
-        <path d="M584 704 L615 658 Q636 633 691 625
-                 L744 589 Q784 573 837 601
-                 L886 643 Q921 654 943 690
-                 L929 725 L602 725Z"
-              fill="url(#carPaint)" stroke="#f6d997" stroke-opacity=".75" stroke-width="3"/>
-        <path d="M661 652 L700 618 Q730 600 770 600
-                 Q809 600 840 635 L867 656Z"
-              fill="#182733" stroke="#d4c49f" stroke-opacity=".55" stroke-width="3"/>
-        <path d="M746 604 L751 653" stroke="#c3cbd0" stroke-opacity=".4" stroke-width="3"/>
-        <path d="M600 686 L646 675 L636 695 L586 704Z" fill="#fff1bd"/>
-        <path d="M892 675 L932 688 L938 705 L889 694Z" fill="#ff5248"/>
-        <path d="M616 715h63M855 715h61" stroke="#17191d" stroke-width="12" stroke-linecap="round"/>
-        <path d="M648 727v12m234-12v12" stroke="#11151a" stroke-width="15" stroke-linecap="round"/>
-
-        <rect y="817" width="1440" height="33" fill="#090b10"/>
-      </svg>
-
-      <div class="container hero-content">
-        <div class="eyebrow"><span class="eyebrow-dot"></span> DUBAI · GAME CONCEPT</div>
-        <h1>THE CITY<br>IS <span>YOURS.</span></h1>
-        <p class="hero-copy">
-          የሌሊት መንገዶችን፣ የቅንጦት መኪናዎችንና የበረሃ ጀብዱን
-          የሚያቀላቅል የዱባይ ክፍት ዓለም ጌም ጽንሰ-ሀሳብ።
-        </p>
-
-        <div class="hero-actions">
-          <a class="button button-primary" href="#missions">የሚሽኖቹን ተመልከት <span>↗</span></a>
-          <button class="button button-secondary" type="button" data-open-modal>
-            ስለ ፕሮጀክቱ <span>＋</span>
-          </button>
-        </div>
-
-        <div class="hero-tags">
-          <span><b>01</b> OPEN WORLD</span>
-          <span><b>02</b> DUBAI</span>
-          <span><b>03</b> ORIGINAL STORY</span>
-        </div>
-      </div>
-
-      <div class="hero-stamp">
-        <strong>FICTIONAL GAME CONCEPT</strong>
-        እውነተኛ የጌም ማውረጃ አይደለም
-      </div>
-    </section>
-
-    <section class="section" id="world">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <div class="section-kicker">01 — EXPLORE THE CITY</div>
-            <h2 class="section-title">ዱባይን <span>በአዲስ ዓይን</span></h2>
-            <p class="section-copy">
-              ከሰማይ ጠቀስ ህንፃዎች እስከ የአሸዋ ኮረብታዎች፤
-              የጌሙ ዓለም በሶስት የተለያዩ አካባቢዎች ይከፈላል።
-            </p>
-          </div>
-        </div>
-
-        <div class="district-grid">
-          <article class="district-card">
-            <div class="district-art downtown">
-              <span class="art-label">01 / THE SKYLINE</span>
-            </div>
-            <div class="district-info">
-              <h3>Downtown Dubai</h3>
-              <p>የከተማው ልብ፤ ረጃጅም ማማዎች፣ የሌሊት መብራቶችና ሰፊ ጎዳናዎች።</p>
-            </div>
-          </article>
-
-          <article class="district-card">
-            <div class="district-art marina">
-              <span class="art-label">02 / THE COAST</span>
-            </div>
-            <div class="district-info">
-              <h3>Marina & Palm</h3>
-              <p>የባህር ዳርቻ፣ ጀልባዎችና የቅንጦት ሰፈሮች ያሉበት የውሃ ዳርቻ።</p>
-            </div>
-          </article>
-
-          <article class="district-card">
-            <div class="district-art desert">
-              <span class="art-label">03 / THE DUNES</span>
-            </div>
-            <div class="district-info">
-              <h3>Red Desert</h3>
-              <p>በአሸዋ ላይ የመኪና ፈተና፣ የጠፉ መንገዶችና የፀሐይ መጥለቅ ጀብዱ።</p>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section features-section">
-      <div class="container">
-        <div class="section-kicker">02 — BUILT FOR ADVENTURE</div>
-        <h2 class="section-title">ከተማው የአንተ <span>መድረክ</span> ነው</h2>
-        <p class="section-copy">
-          ይህ የጌም እቅድ የሚያሳየው የሚፈለገውን የጨዋታ ባህሪ ነው።
-        </p>
-
-        <div class="feature-grid">
-          <article class="feature-card">
-            <div class="feature-icon">⌖</div>
-            <h3>ክፍት ዓለም</h3>
-            <p>በከተማው፣ በወደቡና በበረሃው መካከል በነፃነት መንቀሳቀስ።</p>
-          </article>
-          <article class="feature-card">
-            <div class="feature-icon">↗</div>
-            <h3>የመኪና ውድድር</h3>
-            <p>የፍጥነት፣ የመንዳትና የመኪና ማሻሻያ የጌም ሀሳብ።</p>
-          </article>
-          <article class="feature-card">
-            <div class="feature-icon">✦</div>
-            <h3>ኦሪጅናል ሚሽኖች</h3>
-            <p>በድርጊት፣ በማሳደድና በምርመራ የፊልም ዘውጎች የተነሳሱ አዲስ ታሪኮች።</p>
-          </article>
-          <article class="feature-card">
-            <div class="feature-icon">◷</div>
-            <h3>ቀንና ሌሊት</h3>
-            <p>የዱባይ መብራቶችና የበረሃው ሰፊ እይታ የሚለዋወጡበት ዓለም።</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="garage">
-      <div class="container">
-        <div class="section-kicker">03 — THE GARAGE</div>
-        <div class="garage-panel">
-          <div class="garage-copy">
-            <h3>የመንገዱ<br><span>ንጉሥ።</span></h3>
-            <p>
-              “Falcon GT” ለዚህ ጽንሰ-ሀሳብ የተፈጠረ ምናባዊ መኪና ነው።
-              ቀለሙን፣ ጎማውንና የመንዳት ስሜቱን በጋራዥ ውስጥ ማሻሻል
-              የጌሙ ዕቅድ ነው።
-            </p>
-            <div class="car-specs">
-              <span>SPORT CLASS</span>
-              <span>GOLD EDITION</span>
-              <span>CONCEPT VEHICLE</span>
-            </div>
-            <small class="garage-note">የመኪናው ንድፍ ምናባዊ ነው፤ የእውነተኛ ብራንድ ምስል አይደለም።</small>
-          </div>
-
-          <svg class="garage-art" viewBox="0 0 600 310" role="img" aria-label="ምናባዊ ወርቃማ ስፖርት መኪና">
-            <defs>
-              <linearGradient id="goldCar" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#ffe8ae"/>
-                <stop offset=".48" stop-color="#d49d46"/>
-                <stop offset="1" stop-color="#77501e"/>
-              </linearGradient>
-              <linearGradient id="glassCar" x1="0" y1="0" x2="0" y2="1">
-                <stop stop-color="#88a7b6"/>
-                <stop offset="1" stop-color="#172632"/>
-              </linearGradient>
-            </defs>
-            <ellipse cx="304" cy="253" rx="245" ry="30" fill="#000" opacity=".4"/>
-            <path d="M66 222 L95 178 Q111 155 176 147 L239 101
-                     Q269 82 343 91 L415 122 Q467 129 499 178
-                     L531 209 L519 243 L75 243Z"
-                  fill="url(#goldCar)" stroke="#ffe5a2" stroke-opacity=".7" stroke-width="3"/>
-            <path d="M147 163 L202 119 Q228 103 269 103
-                     L342 107 Q370 111 410 150 L427 166Z"
-                  fill="url(#glassCar)" stroke="#e5d3ad" stroke-opacity=".45" stroke-width="3"/>
-            <path d="M270 105 L266 164" stroke="#f5ddb0" stroke-opacity=".4" stroke-width="3"/>
-            <path d="M98 188 L154 179 L141 198 L83 208Z" fill="#fff1c6"/>
-            <path d="M461 178 L511 192 L521 208 L461 199Z" fill="#ff5048"/>
-            <path d="M131 244 L184 244 M421 244 L478 244"
-                  stroke="#101318" stroke-width="18" stroke-linecap="round"/>
-            <path d="M91 213 Q300 187 520 213" fill="none" stroke="#fff4d7" stroke-opacity=".25" stroke-width="2"/>
-          </svg>
-        </div>
-      </div>
-    </section>
-
-    <section class="section mission-section" id="missions">
-      <div class="container">
-        <div class="section-kicker">04 — STORY MISSIONS</div>
-        <div class="section-head">
-          <div>
-            <h2 class="section-title">የራሳችን <span>ታሪኮች</span></h2>
-            <p class="section-copy">
-              በድርጊትና በጀብዱ ፊልሞች ዘውግ የተነሳሱ ናቸው፤
-              ታሪኮቹና ገፀ-ባህሪያቱ ግን አዲስ ናቸው።
-            </p>
-          </div>
-        </div>
-
-        <div class="filters" aria-label="የሚሽን ማጣሪያ">
-          <button class="filter-btn active" type="button" data-filter="all">ሁሉም</button>
-          <button class="filter-btn" type="button" data-filter="drive">ውድድር</button>
-          <button class="filter-btn" type="button" data-filter="stealth">ምርመራ</button>
-          <button class="filter-btn" type="button" data-filter="rescue">ማዳን</button>
-        </div>
-
-        <div class="mission-grid">
-          <article class="mission-card" data-kind="drive">
-            <div class="mission-number">MISSION 01 · DRIVING</div>
-            <h3>Midnight Run</h3>
-            <p>የሌሊት ውድድር ወደ ያልታሰበ ማሳደድ ይቀየራል። መድረሻህን ከጠላቶች ቀድመህ ድረስ።</p>
-            <span class="mission-type">RACING · ACTION</span>
-          </article>
-
-          <article class="mission-card" data-kind="stealth">
-            <div class="mission-number">MISSION 02 · INVESTIGATION</div>
-            <h3>The Glass Tower</h3>
-            <p>በከፍተኛ ህንፃ ውስጥ የተደበቀ ማስረጃ ፈልግና ከመታወቅህ በፊት ውጣ።</p>
-            <span class="mission-type">MYSTERY · STEALTH</span>
-          </article>
-
-          <article class="mission-card" data-kind="rescue">
-            <div class="mission-number">MISSION 03 · RESCUE</div>
-            <h3>Last Light</h3>
-            <p>ፀሐይ ከመጥለቋ በፊት ወደ ሩቅ የበረሃ ካምፕ ደርሰህ የጠፋውን አብራሪ ፈልግ።</p>
-            <span class="mission-type">RESCUE · ADVENTURE</span>
-          </article>
-
-          <article class="mission-card" data-kind="drive">
-            <div class="mission-number">MISSION 04 · DELIVERY</div>
-            <h3>Harbor Switch</h3>
-            <p>በወደቡ ያለውን ሚስጥራዊ ጭነት አድርስ፤ መንገዱን በራስህ መርጠህ ውጣ።</p>
-            <span class="mission-type">CHASE · ACTION</span>
-          </article>
-        </div>
-
-        <p class="film-note">
-          ማስታወሻ፦ እነዚህ ሚሽኖች የጽንሰ-ሀሳብ ምሳሌዎች ናቸው፤ ከማንኛውም ፊልም ታሪክ ወይም ትዕይንት በቀጥታ የተቀዱ አይደሉም።
-        </p>
-      </div>
-    </section>
-
-    <section class="section" id="vision">
-      <div class="container">
-        <div class="section-kicker">05 — THE VISION</div>
-        <div class="vision-wrap">
-          <div>
-            <h2 class="section-title">ከሀሳብ ወደ <span>ጨዋታ</span></h2>
-            <p class="section-copy">
-              ይህ ገጽ የጌሙን ሀሳብ የሚያሳይ የድረ-ገጽ ናሙና ነው።
-              የሚከተሉት ነጥቦች የፕሮጀክቱን እቅድ ያሳያሉ፤
-              ጌሙ አሁን ለማውረድ ዝግጁ አይደለም።
-            </p>
-          </div>
-
-          <div class="vision-list">
-            <div class="vision-item">
-              <span class="vision-check">01</span>
-              <span><strong>የከተማ ንድፍ</strong><small>Dubai-inspired districts and roads</small></span>
-            </div>
-            <div class="vision-item">
-              <span class="vision-check">02</span>
-              <span><strong>የመኪና ጨዋታ</strong><small>Driving, racing and customization concept</small></span>
-            </div>
-            <div class="vision-item">
-              <span class="vision-check">03</span>
-              <span><strong>ኦሪጅናል ታሪክ</strong><small>New characters and film-genre inspiration</small></span>
-            </div>
-          </div>
-        </div>
-
-        <div class="concept-callout" style="margin-top:28px">
-          <h3>ግልጽ ማስታወሻ</h3>
-          <p>
-            “Dubai Empire” ምናባዊ የጌም ጽንሰ-ሀሳብ ነው፤ ይህ ድረ-ገጽ የጌም ፋይል ወይም APK አያቀርብም።
-            ከRockstar Games፣ GTA ወይም ከማንኛውም የፊልም ድርጅት ጋር ግንኙነት የለውም።
-          </p>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    <div class="container footer-row">
-      <div class="footer-copy">
-        <strong>DUBAI EMPIRE</strong> · የጌም ጽንሰ-ሀሳብ<br>
-        © <span id="year"></span> · የድረ-ገጽ ናሙና
-      </div>
-      <a class="back-top" href="#home">ወደ ላይ ተመለስ ↑</a>
-    </div>
-  </footer>
-
-  <div class="modal" id="concept-modal" aria-hidden="true">
-    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-      <button class="modal-close" type="button" data-close-modal aria-label="ዝጋ">×</button>
-      <span class="modal-badge">PROJECT CONCEPT</span>
-      <h2 id="modal-title">ይህ ፕሮጀክት ምንድነው?</h2>
-      <p>
-        ይህ የዱባይ አካባቢ፣ የመኪና ጉዞና ኦሪጅናል የድርጊት ታሪክ የሚያሳይ
-        የጌም ሀሳብ ነው። ድረ-ገጹ የሚሰራ ማሳያ ነው፤ ሙሉ ጌም ወይም
-        የማውረድ አገናኝ አይደለም።
-      </p>
+    <div class="panel" style="text-align:right;">
+      <div class="stat" id="speedText">ፍጥነት፡ 0 km/h</div>
+      <div class="stat" id="heatText">ደረጃ፡ 🟢 ሰላም</div>
+      <div class="stat" id="timerText">ጊዜ፡ 60s</div>
     </div>
   </div>
 
-  <script>
-    // የሞባይል ምናሌ
-    const menuButton = document.getElementById("menu-toggle");
-    const nav = document.getElementById("nav-links");
+  <div class="controls">
+    <b>W/S</b> ወይም <b>↑/↓</b> ንዳ • <b>A/D</b> ወይም <b>←/→</b> አዙር • <b>Space</b> ፍሬን • <b>R</b> መኪና አስተካክል
+  </div>
 
-    menuButton.addEventListener("click", function () {
-      const isOpen = nav.classList.toggle("open");
-      menuButton.setAttribute("aria-expanded", String(isOpen));
-      menuButton.textContent = isOpen ? "×" : "☰";
-    });
+  <div class="touch-pad">
+    <div class="touch-group">
+      <button class="tbtn" id="btnLeft">◀</button>
+      <button class="tbtn" id="btnRight">▶</button>
+    </div>
+    <div class="touch-group">
+      <button class="tbtn" id="btnBrake">⏹</button>
+      <button class="tbtn" id="btnGas">▲</button>
+    </div>
+  </div>
 
-    nav.querySelectorAll("a").forEach(function (link) {
-      link.addEventListener("click", function () {
-        nav.classList.remove("open");
-        menuButton.setAttribute("aria-expanded", "false");
-        menuButton.textContent = "☰";
-      });
-    });
+  <script type="module">
+    import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
 
-    // የሚሽን ማጣሪያ
-    const filterButtons = document.querySelectorAll(".filter-btn");
-    const missionCards = document.querySelectorAll(".mission-card");
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0f172a);
+    scene.fog = new THREE.FogExp2(0x0f172a, 0.0045);
 
-    filterButtons.forEach(function (button) {
-      button.addEventListener("click", function () {
-        const selected = button.dataset.filter;
+    const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 500);
 
-        filterButtons.forEach(function (item) {
-          item.classList.toggle("active", item === button);
-        });
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    document.body.appendChild(renderer.domElement);
 
-        missionCards.forEach(function (card) {
-          card.hidden = selected !== "all" && card.dataset.kind !== selected;
-        });
-      });
-    });
+    // Lights
+    const hemi = new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 1.1);
+    scene.add(hemi);
+    const dir = new THREE.DirectionalLight(0xffffff, 1.4);
+    dir.position.set(80, 120, 60);
+    dir.castShadow = true;
+    scene.add(dir);
 
-    // የፕሮጀክት መረጃ መስኮት
-    const modal = document.getElementById("concept-modal");
-    const openModalButton = document.querySelector("[data-open-modal]");
-    const closeModalButton = document.querySelector("[data-close-modal]");
+    // Ground & Road Grid
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(600, 600),
+      new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.9 })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
 
-    function openModal() {
-      modal.classList.add("show");
-      modal.setAttribute("aria-hidden", "false");
-      document.body.style.overflow = "hidden";
-      closeModalButton.focus();
+    const roadMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.7 });
+    for (let i = -200; i <= 200; i += 80) {
+      const roadX = new THREE.Mesh(new THREE.PlaneGeometry(520, 18), roadMat);
+      roadX.rotation.x = -Math.PI / 2;
+      roadX.position.set(0, 0.03, i);
+      scene.add(roadX);
+
+      const roadZ = new THREE.Mesh(new THREE.PlaneGeometry(18, 520), roadMat);
+      roadZ.rotation.x = -Math.PI / 2;
+      roadZ.position.set(i, 0.03, 0);
+      scene.add(roadZ);
     }
 
-    function closeModal() {
-      modal.classList.remove("show");
-      modal.setAttribute("aria-hidden", "true");
-      document.body.style.overflow = "";
-      openModalButton.focus();
-    }
+    // City Buildings + Colliders
+    const colliders = [];
+    const blockCoords = [-200, -120, -40, 40, 120, 200];
+    const bColors = [0x1e3a8a, 0x312e81, 0x0f766e, 0x374151, 0x4c1d95];
 
-    openModalButton.addEventListener("click", openModal);
-    closeModalButton.addEventListener("click", closeModal);
-
-    modal.addEventListener("click", function (event) {
-      if (event.target === modal) closeModal();
-    });
-
-    document.addEventListener("keydown", function (event) {
-      if (event.key === "Escape" && modal.classList.contains("show")) {
-        closeModal();
+    for (let gx of blockCoords) {
+      for (let gz of blockCoords) {
+        if (Math.abs(gx) < 15 || Math.abs(gz) < 15) continue;
+        const w = 26 + ((Math.abs(gx * 7 + gz) % 18));
+        const d = 26 + ((Math.abs(gz * 5 + gx) % 18));
+        const h = 16 + ((Math.abs(gx * 13 + gz * 3) % 55));
+        const mat = new THREE.MeshStandardMaterial({
+          color: bColors[Math.abs(gx + gz) % bColors.length],
+          roughness: 0.5
+        });
+        const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+        b.position.set(gx, h / 2, gz);
+        b.castShadow = true;
+        b.receiveShadow = true;
+        scene.add(b);
+        colliders.push({ x: gx, z: gz, hw: w / 2 + 2.2, hd: d / 2 + 2.2 });
       }
-    });
-
-    // የገጽ እድገት መለኪያ
-    const progress = document.getElementById("progress");
-
-    function updateProgress() {
-      const page = document.documentElement;
-      const available = page.scrollHeight - window.innerHeight;
-      const amount = available > 0 ? window.scrollY / available : 0;
-      progress.style.transform = "scaleX(" + amount + ")";
     }
 
-    window.addEventListener("scroll", updateProgress, { passive: true });
-    window.addEventListener("resize", updateProgress);
-    updateProgress();
+    // Player Car
+    const car = new THREE.Group();
+    const body = new THREE.Mesh(
+      new THREE.BoxGeometry(2.4, 1.1, 4.8),
+      new THREE.MeshStandardMaterial({ color: 0xef4444, metalness: 0.4, roughness: 0.3 })
+    );
+    body.position.y = 0.9;
+    body.castShadow = true;
+    car.add(body);
 
-    document.getElementById("year").textContent = new Date().getFullYear();
+    const cabin = new THREE.Mesh(
+      new THREE.BoxGeometry(1.9, 0.75, 2.3),
+      new THREE.MeshStandardMaterial({ color: 0x93c5fd, metalness: 0.7, roughness: 0.1 })
+    );
+    cabin.position.set(0, 1.75, -0.2);
+    car.add(cabin);
+
+    car.position.set(0, 0, 0);
+    scene.add(car);
+
+    // Mission Beacon
+    const beacon = new THREE.Mesh(
+      new THREE.CylinderGeometry(3.2, 3.2, 18, 24, 1, true),
+      new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.45, side: THREE.DoubleSide })
+    );
+    scene.add(beacon);
+
+    const waypoints = [
+      [80, 80], [-160, 80], [-160, -160], [160, -160], [0, -80], [160, 0]
+    ];
+    let wpIndex = 0;
+    function setWaypoint() {
+      const [wx, wz] = waypoints[wpIndex % waypoints.length];
+      beacon.position.set(wx, 9, wz);
+    }
+    setWaypoint();
+
+    // Controls
+    const keys = {};
+    window.addEventListener('keydown', e => { keys[e.code] = true; if (e.code === 'KeyR') resetCar(); });
+    window.addEventListener('keyup', e => { keys[e.code] = false; });
+
+    function bindTouch(id, code) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('touchstart', e => { e.preventDefault(); keys[code] = true; }, { passive: false });
+      el.addEventListener('touchend', e => { e.preventDefault(); keys[code] = false; }, { passive: false });
+    }
+    bindTouch('btnGas', 'KeyW');
+    bindTouch('btnBrake', 'Space');
+    bindTouch('btnLeft', 'KeyA');
+    bindTouch('btnRight', 'KeyD');
+
+    let speed = 0;
+    let score = 0;
+    let completed = 0;
+    let heat = 0;
+    let timeLeft = 60;
+
+    function resetCar() {
+      car.position.set(0, 0, 0);
+      car.rotation.y = 0;
+      speed = 0;
+    }
+
+    const hudMission = document.getElementById('missionText');
+    const hudScore = document.getElementById('scoreText');
+    const hudSpeed = document.getElementById('speedText');
+    const hudHeat = document.getElementById('heatText');
+    const hudTimer = document.getElementById('timerText');
+
+    let lastTime = performance.now();
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      timeLeft = Math.max(0, timeLeft - dt);
+      if (timeLeft === 0) {
+        timeLeft = 60;
+        wpIndex = (wpIndex + 1) % waypoints.length;
+        setWaypoint();
+      }
+
+      const accel = (keys['KeyW'] || keys['ArrowUp'] ? 1 : 0) - (keys['KeyS'] || keys['ArrowDown'] ? 0.75 : 0);
+      const steer = (keys['KeyA'] || keys['ArrowLeft'] ? 1 : 0) - (keys['KeyD'] || keys['ArrowRight'] ? 1 : 0);
+      const braking = keys['Space'];
+
+      speed += accel * 48 * dt;
+      if (braking) speed *= Math.pow(0.05, dt);
+      speed *= Math.pow(0.45, dt);
+      speed = THREE.MathUtils.clamp(speed, -18, 46);
+
+      if (Math.abs(speed) > 0.4) {
+        const dirSign = speed >= 0 ? 1 : -1;
+        car.rotation.y += steer * 2.1 * dirSign * dt;
+      }
+
+      const prevX = car.position.x;
+      const prevZ = car.position.z;
+      car.position.x += Math.sin(car.rotation.y) * speed * dt;
+      car.position.z += Math.cos(car.rotation.y) * speed * dt;
+
+      // Bounds
+      car.position.x = THREE.MathUtils.clamp(car.position.x, -250, 250);
+      car.position.z = THREE.MathUtils.clamp(car.position.z, -250, 250);
+
+      // Building collision
+      for (const c of colliders) {
+        if (Math.abs(car.position.x - c.x) < c.hw && Math.abs(car.position.z - c.z) < c.hd) {
+          car.position.x = prevX;
+          car.position.z = prevZ;
+          speed *= -0.35;
+          heat = Math.min(3, heat + 1);
+          break;
+        }
+      }
+
+      // Mission check
+      const dx = car.position.x - beacon.position.x;
+      const dz = car.position.z - beacon.position.z;
+      if (Math.hypot(dx, dz) < 7.5) {
+        completed += 1;
+        score += 250 + Math.round(timeLeft * 5);
+        timeLeft = 60;
+        wpIndex = (wpIndex + 1) % waypoints.length;
+        setWaypoint();
+      }
+
+      beacon.rotation.y += 1.5 * dt;
+
+      // Follow camera
+      const camDist = 13;
+      const camHeight = 6.5;
+      const desiredX = car.position.x - Math.sin(car.rotation.y) * camDist;
+      const desiredZ = car.position.z - Math.cos(car.rotation.y) * camDist;
+      camera.position.lerp(new THREE.Vector3(desiredX, camHeight, desiredZ), 1 - Math.pow(0.001, dt));
+      camera.lookAt(car.position.x, 1.8, car.position.z);
+
+      // HUD
+      hudSpeed.textContent = `ፍጥነት፡ ${Math.round(Math.abs(speed) * 3.4)} km/h`;
+      hudScore.textContent = `ነጥብ፡ $${score} | የተጠናቀቁ፡ ${completed}`;
+      hudTimer.textContent = `ጊዜ፡ ${Math.ceil(timeLeft)}s`;
+      hudHeat.textContent = heat === 0 ? 'ደረጃ፡ 🟢 ሰላም' : heat === 1 ? 'ደረጃ፡ 🟡 ጥንቃቄ' : 'ደረጃ፡ 🔴 ፍለጋ';
+      hudMission.textContent = `ተልዕኮ፡ ርቀት ${Math.round(Math.hypot(dx, dz))}m ወደ ቢጫው ኢላማ`;
+
+      renderer.render(scene, camera);
+    }
+    requestAnimationFrame(animate);
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
   </script>
 </body>
 </html>
