@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Addis Streets: Zefano Edition</title>
+  <title>Addis Streets: Zefano Edition - GTA Style</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
     body { margin: 0; overflow: hidden; background: #0f172a; font-family: Arial, sans-serif; }
@@ -19,7 +19,7 @@
     .mission-title { color: #facc15; font-weight: bold; margin-bottom: 3px; }
     .crew-line { color: #cbd5e1; font-size: 11.5px; margin-top: 3px; }
     .stats { text-align: right; color: #38bdf8; font-weight: bold; min-width: 170px; }
-    .wanted { color: #fb7185; letter-spacing: 2px; }
+    .wanted { color: #fb7185; letter-spacing: 2px; font-size: 16px; }
     #toast {
       position: fixed; top: 88px; left: 50%; transform: translateX(-50%);
       background: rgba(22, 163, 74, 0.94); color: #fff;
@@ -48,14 +48,46 @@
     }
     .btn-gas { background: rgba(22, 163, 74, 0.8); }
     .btn-brake { background: rgba(220, 38, 38, 0.8); }
+    #minimap {
+      position: fixed; bottom: 100px; right: 16px;
+      width: 140px; height: 140px; border-radius: 12px;
+      background: rgba(15, 23, 42, 0.9); border: 2px solid rgba(56, 189, 248, 0.7);
+      z-index: 18; overflow: hidden;
+    }
+    #minimap canvas { width: 100%; height: 100%; }
+    #phoneMenu {
+      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      background: rgba(15, 23, 42, 0.97); border: 2px solid #38bdf8; border-radius: 16px;
+      padding: 18px; z-index: 30; display: none; width: 280px; color: #f8fafc;
+    }
+    #phoneMenu h3 { margin: 0 0 10px; color: #facc15; font-size: 15px; }
+    .phone-btn {
+      display: block; width: 100%; margin: 6px 0; padding: 10px;
+      background: #1e293b; color: #f8fafc; border: 1px solid #38bdf8;
+      border-radius: 8px; font-size: 12px; font-weight: bold; cursor: pointer;
+    }
+    .phone-btn:active { background: #0284c7; }
+    #damageFlash {
+      position: fixed; inset: 0; background: rgba(220, 38, 38, 0.35);
+      pointer-events: none; z-index: 25; opacity: 0; transition: opacity 0.2s;
+    }
+    #healthBar {
+      position: fixed; top: 70px; left: 10px; width: 180px; height: 16px;
+      background: rgba(15, 23, 42, 0.8); border: 1px solid #38bdf8; border-radius: 8px;
+      z-index: 12; overflow: hidden;
+    }
+    #healthFill {
+      height: 100%; width: 100%; background: linear-gradient(90deg, #dc2626, #22c55e);
+      transition: width 0.2s;
+    }
   </style>
 </head>
 <body>
 
   <div id="hud">
     <div class="panel">
-      <div class="mission-title" id="missionTitle">ሚሽን 1፡ የፒያሳ መመለሻ (ዳዊት & ናቲ)</div>
-      <div id="missionDesc">ወደ ቢጫው ምልክት (ቦሌ/ፒያሳ መስመር) ንዳ!</div>
+      <div class="mission-title" id="missionTitle">ሚሽን 1፡ የፒያሳ መመለሻ</div>
+      <div id="missionDesc">ወደ ቢጫው ምልክት ሄደህ ናቲን ተቀበል</div>
       <div class="crew-line" id="crewLine">ጓደኞች፡ ናቲ (ጋራዥ) • ሳራ (መረጃ) • አቤል (ድብድብ) • ሜላት (አውሮፕላን)</div>
     </div>
     <div class="panel stats">
@@ -66,12 +98,25 @@
     </div>
   </div>
 
+  <div id="healthBar"><div id="healthFill"></div></div>
+  <div id="damageFlash"></div>
   <div id="toast"></div>
+
+  <div id="minimap"><canvas id="mmCanvas" width="140" height="140"></canvas></div>
+
+  <div id="phoneMenu">
+    <h3>📱 ስልክ ማውሪያ</h3>
+    <button class="phone-btn" id="phMission">📋 ተግባር ተቀበል</button>
+    <button class="phone-btn" id="phTaxi">🚕 ታክሲ ጥራ</button>
+    <button class="phone-btn" id="phClose">✖ ዝጋ</button>
+  </div>
 
   <div id="topBar">
     <button class="pill" id="btnMode">✈️ አውሮፕላን / ላዳ</button>
-    <button class="pill" id="btnShoot">🔫 ቶክስ / መከላከያ</button>
-    <button class="pill" id="btnTrack">🎵 ዘፈን ስቴክ: 1 (Masenqo)</button>
+    <button class="pill" id="btnShoot">🔫 ቶክስ</button>
+    <button class="pill" id="btnTrack">🎵 ዘፈን: 1</button>
+    <button class="pill" id="btnPhone">📱 ስልክ</button>
+    <button class="pill" id="btnJack">🚗 መኪና ስረቅ</button>
   </div>
 
   <div id="controls">
@@ -87,12 +132,14 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script>
-    // 1. Scene & Lighting (Linked from base Addis Street 3D)
+    // ============================================================
+    // 1. SCENE SETUP
+    // ============================================================
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x87ceeb);
-    scene.fog = new THREE.Fog(0x87ceeb, 70, 320);
+    scene.fog = new THREE.Fog(0x87ceeb, 90, 420);
 
-    const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 700);
+    const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 900);
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
     document.body.appendChild(renderer.domElement);
@@ -102,23 +149,24 @@
     dirLight.position.set(70, 140, 50);
     scene.add(dirLight);
 
-    // Ground & Addis Grid Roads
+    // Ground
     const ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(800, 800),
+      new THREE.PlaneGeometry(1000, 1000),
       new THREE.MeshStandardMaterial({ color: 0x3b7a57 })
     );
     ground.rotation.x = -Math.PI / 2;
     scene.add(ground);
 
+    // Roads grid
     const roadMat = new THREE.MeshStandardMaterial({ color: 0x222629 });
-    for (let i = -160; i <= 160; i += 80) {
-      const rx = new THREE.Mesh(new THREE.PlaneGeometry(16, 620), roadMat);
+    for (let i = -200; i <= 200; i += 80) {
+      const rx = new THREE.Mesh(new THREE.PlaneGeometry(16, 800), roadMat);
       rx.rotation.x = -Math.PI / 2; rx.position.set(i, 0.02, 0); scene.add(rx);
-      const rz = new THREE.Mesh(new THREE.PlaneGeometry(620, 16), roadMat);
+      const rz = new THREE.Mesh(new THREE.PlaneGeometry(800, 16), roadMat);
       rz.rotation.x = -Math.PI / 2; rz.position.set(0, 0.02, i); scene.add(rz);
     }
 
-    // Bole Airport Runway Strip
+    // Bole Airport Runway
     const runway = new THREE.Mesh(
       new THREE.PlaneGeometry(26, 220),
       new THREE.MeshStandardMaterial({ color: 0x334155 })
@@ -130,8 +178,9 @@
     // Buildings & Colliders
     const bColors = [0xd97706, 0x0284c7, 0x16a34a, 0xe11d48, 0xeab308, 0xf1f5f9, 0x64748b];
     const colliders = [];
-    for (let bx = -120; bx <= 120; bx += 80) {
-      for (let bz = -120; bz <= 120; bz += 80) {
+    const buildings = [];
+    for (let bx = -160; bx <= 160; bx += 80) {
+      for (let bz = -160; bz <= 160; bz += 80) {
         if (Math.abs(bx) < 20 && Math.abs(bz) < 20) continue;
         for (let k = 0; k < 2; k++) {
           const h = 10 + Math.random() * 26;
@@ -144,6 +193,7 @@
           m.position.set(ox, h / 2, oz);
           scene.add(m);
           colliders.push({ x: ox, z: oz, hw: 8.2, hd: 8.2 });
+          buildings.push({ x: ox, z: oz, h });
         }
       }
     }
@@ -156,7 +206,9 @@
     pillar.position.set(0, 8, 0);
     scene.add(pillar);
 
-    // 2. Classic Blue & White Lada Taxi
+    // ============================================================
+    // 2. PLAYER VEHICLES
+    // ============================================================
     const lada = new THREE.Group();
     const ladaBody = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.9, 4.4), new THREE.MeshStandardMaterial({ color: 0x0369a1 }));
     ladaBody.position.y = 0.85; lada.add(ladaBody);
@@ -167,7 +219,6 @@
     lada.position.set(0, 0, 45);
     scene.add(lada);
 
-    // 3. Plane (Bole Airport Unlock / Toggle)
     const plane = new THREE.Group();
     const fuselage = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 7, 12), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
     fuselage.rotation.x = Math.PI / 2; plane.add(fuselage);
@@ -176,21 +227,76 @@
     plane.position.set(210, 1.2, 30);
     scene.add(plane);
 
-    // 4. Ethiopian Traditional-Clothed NPCs + Rival Gangsters
+    // ============================================================
+    // 3. NPCs, GANGSTERS, POLICE, TRAFFIC
+    // ============================================================
     const npcs = [];
     const outfitColors = [0xfef08a, 0xef4444, 0x22c55e, 0xf8fafc, 0x1e293b];
-    for (let i = 0; i < 18; i++) {
-      const isGang = i >= 12;
+    function spawnNPC(isGang, isCop) {
       const npc = new THREE.Mesh(
-        new THREE.CapsuleGeometry ? new THREE.CylinderGeometry(0.45, 0.55, 2.1, 8) : new THREE.CylinderGeometry(0.5, 0.5, 2.1, 8),
-        new THREE.MeshStandardMaterial({ color: isGang ? 0x991b1b : outfitColors[i % outfitColors.length] })
+        new THREE.CylinderGeometry(0.45, 0.55, 2.1, 8),
+        new THREE.MeshStandardMaterial({ color: isCop ? 0x1d4ed8 : isGang ? 0x991b1b : outfitColors[Math.floor(Math.random()*outfitColors.length)] })
       );
-      npc.position.set((Math.random() - 0.5) * 260, 1.05, (Math.random() - 0.5) * 260);
+      npc.position.set((Math.random() - 0.5) * 280, 1.05, (Math.random() - 0.5) * 280);
       scene.add(npc);
-      npcs.push({ mesh: npc, isGang, alive: true, dir: Math.random() * Math.PI * 2 });
+      const obj = { mesh: npc, isGang, isCop, alive: true, dir: Math.random() * Math.PI * 2, hp: 1 };
+      npcs.push(obj);
+      return obj;
+    }
+    for (let i = 0; i < 14; i++) spawnNPC(false, false);
+    for (let i = 0; i < 6; i++) spawnNPC(true, false);
+
+    // Traffic cars
+    const traffic = [];
+    const carColors = [0xef4444, 0x22c55e, 0x3b82f6, 0xf59e0b, 0x8b5cf6, 0xec4899];
+    function spawnTraffic() {
+      const car = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.8, 4.0),
+        new THREE.MeshStandardMaterial({ color: carColors[Math.floor(Math.random()*carColors.length)] }));
+      body.position.y = 0.7; car.add(body);
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.6, 2.0),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+      roof.position.y = 1.4; car.add(roof);
+      const lane = Math.floor(Math.random() * 4);
+      let x, z, dir;
+      if (lane === 0) { x = -80; z = (Math.random()-0.5)*300; dir = Math.PI/2; }
+      else if (lane === 1) { x = 80; z = (Math.random()-0.5)*300; dir = -Math.PI/2; }
+      else if (lane === 2) { x = (Math.random()-0.5)*300; z = -80; dir = 0; }
+      else { x = (Math.random()-0.5)*300; z = 80; dir = Math.PI; }
+      car.position.set(x, 0, z);
+      car.rotation.y = dir;
+      scene.add(car);
+      traffic.push({ mesh: car, dir, speed: 0.15 + Math.random()*0.1, lane });
+    }
+    for (let i = 0; i < 10; i++) spawnTraffic();
+
+    // Police cars (spawned when wanted)
+    const policeCars = [];
+    function spawnPolice() {
+      const car = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.85, 4.2),
+        new THREE.MeshStandardMaterial({ color: 0x1d4ed8 }));
+      body.position.y = 0.75; car.add(body);
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.55, 2.0),
+        new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
+      roof.position.y = 1.45; car.add(roof);
+      const lightBar = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.2, 0.4),
+        new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+      lightBar.position.y = 1.85; car.add(lightBar);
+      const px = (Math.random()-0.5)*200;
+      const pz = (Math.random()-0.5)*200;
+      car.position.set(px, 0, pz);
+      scene.add(car);
+      policeCars.push({ mesh: car, dir: 0, speed: 0.35, lightBar });
+    }
+    function clearPolice() {
+      policeCars.forEach(p => scene.remove(p.mesh));
+      policeCars.length = 0;
     }
 
-    // 5. Story Missions (Easy -> Gangster/Toks -> Airport)
+    // ============================================================
+    // 4. GAME STATE
+    // ============================================================
     const missions = [
       { title: "ሚሽን 1፡ የፒያሳ መመለሻ (ናቲ)", desc: "ወደ ቢጫው ምልክት ሄደህ ናቲን ተቀበል", x: -80, z: -80, reward: 500, city: "ፒያሳ", wanted: 0 },
       { title: "ሚሽን 2፡ የመርካቶ ጭነት", desc: "በመርካቶ መስመር እቃ አድርስ", x: -160, z: 0, reward: 900, city: "መርካቶ", wanted: 1 },
@@ -199,6 +305,9 @@
       { title: "ሚሽን 5፡ የመስቀል አደባባይ ፍልሚያ", desc: "የመጨረሻውን ሚሽን በመስቀል አደባባይ ጨርስ", x: 0, z: 22, reward: 4000, city: "መስቀል አደባባይ", wanted: 5 }
     ];
     let missionIdx = 0, money = 0, wantedLevel = 0, flying = false;
+    let health = 100;
+    let missionActive = false;
+    let wantedDecayTimer = 0;
 
     const marker = new THREE.Mesh(
       new THREE.CylinderGeometry(4.5, 4.5, 26, 16, 1, true),
@@ -209,7 +318,8 @@
     function toast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg; el.style.display = "block";
-      setTimeout(() => el.style.display = "none", 2600);
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.style.display = "none", 2600);
     }
 
     function syncHUD() {
@@ -218,11 +328,16 @@
       document.getElementById("missionDesc").textContent = m.desc;
       document.getElementById("moneyLabel").textContent = `💰 ${money} ETB`;
       document.getElementById("wantedLabel").textContent = "★".repeat(wantedLevel) + "☆".repeat(5 - wantedLevel);
+      document.getElementById("healthFill").style.width = health + "%";
       marker.position.set(m.x, 13, m.z);
+      if (!missionActive) marker.visible = false;
+      else marker.visible = true;
     }
     syncHUD();
 
-    // 6. Simple WebAudio Track-Stick Synth (Ethio-scale inspired loops)
+    // ============================================================
+    // 5. AUDIO
+    // ============================================================
     let audioCtx = null, trackIdx = 0, seqTimer = null;
     const tracks = [
       { name: "1 (Masenqo)", notes: [220, 261.63, 293.66, 329.63, 392, 329.63], tempo: 260 },
@@ -248,7 +363,9 @@
       }, t.tempo);
     }
 
-    // Controls
+    // ============================================================
+    // 6. INPUT
+    // ============================================================
     const keys = { up: false, down: false, left: false, right: false };
     window.addEventListener("keydown", e => {
       const k = e.key.toLowerCase();
@@ -258,6 +375,8 @@
       if (k === "d" || e.key === "ArrowRight") keys.right = true;
       if (k === "f") toggleMode();
       if (k === " ") fireToks();
+      if (k === "e") jackVehicle();
+      if (k === "p") togglePhone();
     });
     window.addEventListener("keyup", e => {
       const k = e.key.toLowerCase();
@@ -275,6 +394,9 @@
     }
     bindTouch("btnUp", "up"); bindTouch("btnDown", "down"); bindTouch("btnLeft", "left"); bindTouch("btnRight", "right");
 
+    // ============================================================
+    // 7. ACTIONS
+    // ============================================================
     function toggleMode() {
       flying = !flying;
       if (flying) {
@@ -293,108 +415,120 @@
       const active = flying ? plane : lada;
       let hitCount = 0;
       npcs.forEach(n => {
-        if (!n.alive || !n.isGang) return;
-        if (n.mesh.position.distanceTo(active.position) < 42) {
-          n.alive = false;
-          n.mesh.visible = false;
-          hitCount++;
+        if (!n.alive) return;
+        if (n.mesh.position.distanceTo(active.position) < 45) {
+          if (n.isGang) {
+            n.alive = false;
+            n.mesh.visible = false;
+            hitCount++;
+            money += 250;
+          } else if (!n.isCop) {
+            // Hit a civilian -> wanted level up
+            n.alive = false;
+            n.mesh.visible = false;
+            wantedLevel = Math.min(5, wantedLevel + 1);
+            toast("⚠️ ዜጋ ተመታ! ፖሊስ ተጠርቷል!");
+          }
         }
       });
       if (hitCount > 0) {
-        money += hitCount * 250;
         wantedLevel = Math.min(5, wantedLevel + 1);
         toast(`💥 ቶክስ ተሳክቷል! ${hitCount} ጋንግ ወድቋል (+${hitCount * 250} ETB)`);
-        syncHUD();
       } else {
         toast("🔫 በአቅራቢያ ጋንግ የለም");
       }
+      syncHUD();
+      updatePolice();
     }
+
+    function jackVehicle() {
+      const active = flying ? plane : lada;
+      let nearest = null, nd = 999;
+      traffic.forEach(t => {
+        const d = t.mesh.position.distanceTo(active.position);
+        if (d < nd && d < 15) { nd = d; nearest = t; }
+      });
+      if (nearest) {
+        lada.position.copy(nearest.mesh.position);
+        lada.position.y = 0;
+        lada.rotation.y = nearest.mesh.rotation.y;
+        angle = nearest.mesh.rotation.y;
+        flying = false;
+        scene.remove(nearest.mesh);
+        const idx = traffic.indexOf(nearest);
+        if (idx >= 0) traffic.splice(idx, 1);
+        spawnTraffic();
+        wantedLevel = Math.min(5, wantedLevel + 1);
+        toast("🚗 መኪና ተሰረቀ! ፖሊስ ተጠርቷል!");
+        syncHUD();
+        updatePolice();
+      } else {
+        toast("🚗 በአቅራቢያ መኪና የለም");
+      }
+    }
+
+    function updatePolice() {
+      if (wantedLevel >= 2 && policeCars.length === 0) {
+        for (let i = 0; i < Math.min(wantedLevel - 1, 4); i++) spawnPolice();
+      } else if (wantedLevel < 2 && policeCars.length > 0) {
+        clearPolice();
+      } else if (wantedLevel >= 2 && policeCars.length < wantedLevel - 1) {
+        spawnPolice();
+      }
+    }
+
+    function damagePlayer(amt) {
+      health = Math.max(0, health - amt);
+      document.getElementById("damageFlash").style.opacity = "0.6";
+      setTimeout(() => document.getElementById("damageFlash").style.opacity = "0", 150);
+      syncHUD();
+      if (health <= 0) {
+        toast("💀 ተይዟል! ገንዘብ ተቀነሰ");
+        money = Math.max(0, money - 500);
+        health = 100;
+        wantedLevel = 0;
+        clearPolice();
+        lada.position.set(0, 0, 45);
+        angle = Math.PI;
+        flying = false;
+        syncHUD();
+      }
+    }
+
+    function togglePhone() {
+      const menu = document.getElementById("phoneMenu");
+      menu.style.display = menu.style.display === "block" ? "none" : "block";
+    }
+    document.getElementById("btnPhone").onclick = togglePhone;
+    document.getElementById("phClose").onclick = togglePhone;
+    document.getElementById("phMission").onclick = () => {
+      missionActive = true;
+      togglePhone();
+      syncHUD();
+      toast("📋 ተግባር ተቀበለ! ወደ ቢጫው ምልክት ሂድ");
+    };
+    document.getElementById("phTaxi").onclick = () => {
+      togglePhone();
+      lada.position.set(0, 0, 45);
+      angle = Math.PI;
+      flying = false;
+      toast("🚕 ታክሲ ደረሰ!");
+    };
 
     document.getElementById("btnMode").onclick = () => { startTrack(); toggleMode(); };
     document.getElementById("btnShoot").onclick = () => { startTrack(); fireToks(); };
+    document.getElementById("btnJack").onclick = () => { startTrack(); jackVehicle(); };
     document.getElementById("btnTrack").onclick = () => {
       trackIdx = (trackIdx + 1) % tracks.length;
-      document.getElementById("btnTrack").textContent = `🎵 ዘፈን ስቴክ: ${tracks[trackIdx].name}`;
+      document.getElementById("btnTrack").textContent = `🎵 ዘፈን: ${trackIdx + 1}`;
       startTrack();
     };
 
-    // Loop
-    let speed = 0, angle = Math.PI, altitude = 18;
-    function animate() {
-      requestAnimationFrame(animate);
-      const active = flying ? plane : lada;
-
-      if (keys.up) speed = Math.min(flying ? 1.6 : 0.9, speed + 0.025);
-      else if (keys.down) speed = Math.max(-0.45, speed - 0.025);
-      else speed *= 0.96;
-
-      if (Math.abs(speed) > 0.02) {
-        const dir = speed > 0 ? 1 : -1;
-        if (keys.left) angle += 0.04 * dir;
-        if (keys.right) angle -= 0.04 * dir;
-      }
-
-      const nx = active.position.x + Math.sin(angle) * speed;
-      const nz = active.position.z + Math.cos(angle) * speed;
-
-      let blocked = false;
-      if (!flying) {
-        for (const c of colliders) {
-          if (Math.abs(nx - c.x) < c.hw && Math.abs(nz - c.z) < c.hd) { blocked = true; break; }
-        }
-      }
-      if (!blocked && Math.abs(nx) < 340 && Math.abs(nz) < 340) {
-        active.position.x = nx; active.position.z = nz;
-      } else {
-        speed *= -0.3;
-      }
-
-      if (flying) {
-        if (keys.up) altitude = Math.min(95, altitude + 0.25);
-        if (keys.down) altitude = Math.max(8, altitude - 0.25);
-        plane.position.y += (altitude - plane.position.y) * 0.08;
-        lada.visible = false; plane.visible = true;
-      } else {
-        lada.position.y = 0;
-        lada.visible = true; plane.visible = false;
-      }
-      active.rotation.y = angle;
-
-      // NPC Patrol
-      npcs.forEach(n => {
-        if (!n.alive) return;
-        n.mesh.position.x += Math.sin(n.dir) * 0.06;
-        n.mesh.position.z += Math.cos(n.dir) * 0.06;
-        if (Math.abs(n.mesh.position.x) > 300 || Math.abs(n.mesh.position.z) > 300) n.dir += Math.PI;
-      });
-
-      // Mission Progression
-      const m = missions[missionIdx];
-      marker.rotation.y += 0.03;
-      if (Math.hypot(active.position.x - m.x, active.position.z - m.z) < 12) {
-        money += m.reward;
-        wantedLevel = Math.max(wantedLevel, m.wanted);
-        toast(`✅ ${m.title} ተጠናቋል! +${m.reward} ETB`);
-        missionIdx = (missionIdx + 1) % missions.length;
-        syncHUD();
-      }
-
-      document.getElementById("speedLabel").textContent = `${flying ? "✈️" : "🚗"} ${Math.round(Math.abs(speed) * 150)} km/h`;
-      document.getElementById("cityLabel").textContent = `📍 ${m.city}`;
-
-      const camOff = new THREE.Vector3(0, flying ? 11 : 8, flying ? -24 : -16).applyAxisAngle(new THREE.Vector3(0, 1, 0), angle);
-      camera.position.lerp(active.position.clone().add(camOff), 0.12);
-      camera.lookAt(active.position.x, active.position.y + 1.8, active.position.z);
-
-      renderer.render(scene, camera);
-    }
-
-    window.addEventListener("resize", () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    });
-    animate();
-  </script>
-</body>
-</html>
+    // ============================================================
+    // 8. MINIMAP
+    // ============================================================
+    const mmCanvas = document.getElementById("mmCanvas");
+    const mmCtx = mmCanvas.getContext("2d");
+    function drawMinimap(active) {
+      mmCtx.fillStyle = "#0f172a";
+      mmCtx.fillRect(0, 0,
