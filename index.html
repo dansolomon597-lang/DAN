@@ -2,330 +2,399 @@
 <html lang="am">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>አዲስ ከተማ 3D - Open World Prototype</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Addis Streets: Zefano Edition</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background: #0b0f17;
-      color: #f3f6fb;
-      font-family: system-ui, -apple-system, sans-serif;
-      overflow: hidden;
-      user-select: none;
-    }
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    body { margin: 0; overflow: hidden; background: #0f172a; font-family: Arial, sans-serif; }
     #hud {
-      position: fixed;
-      inset: 16px;
-      pointer-events: none;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      z-index: 10;
+      position: fixed; top: 10px; left: 10px; right: 10px;
+      display: flex; justify-content: space-between; gap: 10px; pointer-events: none; z-index: 10;
     }
     .panel {
-      background: rgba(12, 18, 30, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      backdrop-filter: blur(8px);
-      border-radius: 12px;
-      padding: 12px 16px;
-      line-height: 1.5;
+      background: rgba(15, 23, 42, 0.82); color: #f8fafc;
+      padding: 10px 14px; border-radius: 10px; border: 1px solid rgba(56, 189, 248, 0.45);
+      font-size: 12.5px; max-width: 58%;
     }
-    .title { font-weight: 800; font-size: 16px; color: #38bdf8; }
-    .stat { font-size: 14px; }
-    .controls {
-      position: fixed;
-      bottom: 16px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(12, 18, 30, 0.8);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 12px;
-      padding: 10px 16px;
-      font-size: 13px;
-      color: #cbd5e1;
-      z-index: 10;
-      text-align: center;
+    .mission-title { color: #facc15; font-weight: bold; margin-bottom: 3px; }
+    .crew-line { color: #cbd5e1; font-size: 11.5px; margin-top: 3px; }
+    .stats { text-align: right; color: #38bdf8; font-weight: bold; min-width: 170px; }
+    .wanted { color: #fb7185; letter-spacing: 2px; }
+    #toast {
+      position: fixed; top: 88px; left: 50%; transform: translateX(-50%);
+      background: rgba(22, 163, 74, 0.94); color: #fff;
+      padding: 9px 18px; border-radius: 999px; font-weight: bold; font-size: 13px;
+      display: none; z-index: 20;
     }
-    .touch-pad {
-      position: fixed;
-      bottom: 70px;
-      left: 16px;
-      right: 16px;
-      display: none;
-      justify-content: space-between;
-      z-index: 20;
+    #topBar {
+      position: fixed; bottom: 96px; left: 50%; transform: translateX(-50%);
+      display: flex; gap: 8px; z-index: 16; flex-wrap: wrap; justify-content: center;
     }
-    .touch-group { display: flex; gap: 10px; }
-    button.tbtn {
-      width: 58px;
-      height: 58px;
-      border-radius: 14px;
-      border: 1px solid rgba(255,255,255,0.25);
-      background: rgba(15, 23, 42, 0.82);
-      color: #fff;
-      font-size: 18px;
-      font-weight: 700;
-      touch-action: none;
+    .pill {
+      background: rgba(15, 23, 42, 0.85); color: #f8fafc; border: 1px solid rgba(250, 204, 21, 0.6);
+      padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: bold; cursor: pointer;
     }
-    @media (max-width: 900px) {
-      .touch-pad { display: flex; }
-      .controls { display: none; }
+    .pill:active { background: #0284c7; }
+    #controls {
+      position: fixed; bottom: 16px; left: 16px; right: 16px;
+      display: flex; justify-content: space-between; align-items: flex-end; z-index: 15;
     }
+    .dpad { display: flex; gap: 10px; }
+    .btn {
+      width: 60px; height: 60px; border-radius: 50%;
+      background: rgba(15, 23, 42, 0.72); border: 2px solid rgba(255,255,255,0.45);
+      color: #fff; font-size: 20px; font-weight: bold;
+      display: flex; align-items: center; justify-content: center; touch-action: none;
+    }
+    .btn-gas { background: rgba(22, 163, 74, 0.8); }
+    .btn-brake { background: rgba(220, 38, 38, 0.8); }
   </style>
 </head>
 <body>
+
   <div id="hud">
     <div class="panel">
-      <div class="title">አዲስ ከተማ 3D — Open World</div>
-      <div class="stat" id="missionText">ተልዕኮ፡ ወደ ቢጫው ኢላማ ድረስ</div>
-      <div class="stat" id="scoreText">ነጥብ፡ $0 | የተጠናቀቁ፡ 0</div>
+      <div class="mission-title" id="missionTitle">ሚሽን 1፡ የፒያሳ መመለሻ (ዳዊት & ናቲ)</div>
+      <div id="missionDesc">ወደ ቢጫው ምልክት (ቦሌ/ፒያሳ መስመር) ንዳ!</div>
+      <div class="crew-line" id="crewLine">ጓደኞች፡ ናቲ (ጋራዥ) • ሳራ (መረጃ) • አቤል (ድብድብ) • ሜላት (አውሮፕላን)</div>
     </div>
-    <div class="panel" style="text-align:right;">
-      <div class="stat" id="speedText">ፍጥነት፡ 0 km/h</div>
-      <div class="stat" id="heatText">ደረጃ፡ 🟢 ሰላም</div>
-      <div class="stat" id="timerText">ጊዜ፡ 60s</div>
-    </div>
-  </div>
-
-  <div class="controls">
-    <b>W/S</b> ወይም <b>↑/↓</b> ንዳ • <b>A/D</b> ወይም <b>←/→</b> አዙር • <b>Space</b> ፍሬን • <b>R</b> መኪና አስተካክል
-  </div>
-
-  <div class="touch-pad">
-    <div class="touch-group">
-      <button class="tbtn" id="btnLeft">◀</button>
-      <button class="tbtn" id="btnRight">▶</button>
-    </div>
-    <div class="touch-group">
-      <button class="tbtn" id="btnBrake">⏹</button>
-      <button class="tbtn" id="btnGas">▲</button>
+    <div class="panel stats">
+      <div id="cityLabel">📍 አዲስ አበባ</div>
+      <div id="moneyLabel">💰 0 ETB</div>
+      <div id="speedLabel">🚗 0 km/h</div>
+      <div class="wanted" id="wantedLabel">★☆☆☆☆</div>
     </div>
   </div>
 
-  <script type="module">
-    import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
+  <div id="toast"></div>
 
+  <div id="topBar">
+    <button class="pill" id="btnMode">✈️ አውሮፕላን / ላዳ</button>
+    <button class="pill" id="btnShoot">🔫 ቶክስ / መከላከያ</button>
+    <button class="pill" id="btnTrack">🎵 ዘፈን ስቴክ: 1 (Masenqo)</button>
+  </div>
+
+  <div id="controls">
+    <div class="dpad">
+      <div class="btn" id="btnLeft">◀</div>
+      <div class="btn" id="btnRight">▶</div>
+    </div>
+    <div class="dpad">
+      <div class="btn btn-brake" id="btnDown">■</div>
+      <div class="btn btn-gas" id="btnUp">▲</div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    // 1. Scene & Lighting (Linked from base Addis Street 3D)
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0f172a);
-    scene.fog = new THREE.FogExp2(0x0f172a, 0.0045);
+    scene.background = new THREE.Color(0x87ceeb);
+    scene.fog = new THREE.Fog(0x87ceeb, 70, 320);
 
-    const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 500);
-
+    const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 700);
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.shadowMap.enabled = true;
     document.body.appendChild(renderer.domElement);
 
-    // Lights
-    const hemi = new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 1.1);
-    scene.add(hemi);
-    const dir = new THREE.DirectionalLight(0xffffff, 1.4);
-    dir.position.set(80, 120, 60);
-    dir.castShadow = true;
-    scene.add(dir);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 0.95));
+    const dirLight = new THREE.DirectionalLight(0xfff4d6, 0.9);
+    dirLight.position.set(70, 140, 50);
+    scene.add(dirLight);
 
-    // Ground & Road Grid
+    // Ground & Addis Grid Roads
     const ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(600, 600),
-      new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.9 })
+      new THREE.PlaneGeometry(800, 800),
+      new THREE.MeshStandardMaterial({ color: 0x3b7a57 })
     );
     ground.rotation.x = -Math.PI / 2;
-    ground.receiveShadow = true;
     scene.add(ground);
 
-    const roadMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.7 });
-    for (let i = -200; i <= 200; i += 80) {
-      const roadX = new THREE.Mesh(new THREE.PlaneGeometry(520, 18), roadMat);
-      roadX.rotation.x = -Math.PI / 2;
-      roadX.position.set(0, 0.03, i);
-      scene.add(roadX);
-
-      const roadZ = new THREE.Mesh(new THREE.PlaneGeometry(18, 520), roadMat);
-      roadZ.rotation.x = -Math.PI / 2;
-      roadZ.position.set(i, 0.03, 0);
-      scene.add(roadZ);
+    const roadMat = new THREE.MeshStandardMaterial({ color: 0x222629 });
+    for (let i = -160; i <= 160; i += 80) {
+      const rx = new THREE.Mesh(new THREE.PlaneGeometry(16, 620), roadMat);
+      rx.rotation.x = -Math.PI / 2; rx.position.set(i, 0.02, 0); scene.add(rx);
+      const rz = new THREE.Mesh(new THREE.PlaneGeometry(620, 16), roadMat);
+      rz.rotation.x = -Math.PI / 2; rz.position.set(0, 0.02, i); scene.add(rz);
     }
 
-    // City Buildings + Colliders
+    // Bole Airport Runway Strip
+    const runway = new THREE.Mesh(
+      new THREE.PlaneGeometry(26, 220),
+      new THREE.MeshStandardMaterial({ color: 0x334155 })
+    );
+    runway.rotation.x = -Math.PI / 2;
+    runway.position.set(210, 0.03, -40);
+    scene.add(runway);
+
+    // Buildings & Colliders
+    const bColors = [0xd97706, 0x0284c7, 0x16a34a, 0xe11d48, 0xeab308, 0xf1f5f9, 0x64748b];
     const colliders = [];
-    const blockCoords = [-200, -120, -40, 40, 120, 200];
-    const bColors = [0x1e3a8a, 0x312e81, 0x0f766e, 0x374151, 0x4c1d95];
-
-    for (let gx of blockCoords) {
-      for (let gz of blockCoords) {
-        if (Math.abs(gx) < 15 || Math.abs(gz) < 15) continue;
-        const w = 26 + ((Math.abs(gx * 7 + gz) % 18));
-        const d = 26 + ((Math.abs(gz * 5 + gx) % 18));
-        const h = 16 + ((Math.abs(gx * 13 + gz * 3) % 55));
-        const mat = new THREE.MeshStandardMaterial({
-          color: bColors[Math.abs(gx + gz) % bColors.length],
-          roughness: 0.5
-        });
-        const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-        b.position.set(gx, h / 2, gz);
-        b.castShadow = true;
-        b.receiveShadow = true;
-        scene.add(b);
-        colliders.push({ x: gx, z: gz, hw: w / 2 + 2.2, hd: d / 2 + 2.2 });
-      }
-    }
-
-    // Player Car
-    const car = new THREE.Group();
-    const body = new THREE.Mesh(
-      new THREE.BoxGeometry(2.4, 1.1, 4.8),
-      new THREE.MeshStandardMaterial({ color: 0xef4444, metalness: 0.4, roughness: 0.3 })
-    );
-    body.position.y = 0.9;
-    body.castShadow = true;
-    car.add(body);
-
-    const cabin = new THREE.Mesh(
-      new THREE.BoxGeometry(1.9, 0.75, 2.3),
-      new THREE.MeshStandardMaterial({ color: 0x93c5fd, metalness: 0.7, roughness: 0.1 })
-    );
-    cabin.position.set(0, 1.75, -0.2);
-    car.add(cabin);
-
-    car.position.set(0, 0, 0);
-    scene.add(car);
-
-    // Mission Beacon
-    const beacon = new THREE.Mesh(
-      new THREE.CylinderGeometry(3.2, 3.2, 18, 24, 1, true),
-      new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.45, side: THREE.DoubleSide })
-    );
-    scene.add(beacon);
-
-    const waypoints = [
-      [80, 80], [-160, 80], [-160, -160], [160, -160], [0, -80], [160, 0]
-    ];
-    let wpIndex = 0;
-    function setWaypoint() {
-      const [wx, wz] = waypoints[wpIndex % waypoints.length];
-      beacon.position.set(wx, 9, wz);
-    }
-    setWaypoint();
-
-    // Controls
-    const keys = {};
-    window.addEventListener('keydown', e => { keys[e.code] = true; if (e.code === 'KeyR') resetCar(); });
-    window.addEventListener('keyup', e => { keys[e.code] = false; });
-
-    function bindTouch(id, code) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.addEventListener('touchstart', e => { e.preventDefault(); keys[code] = true; }, { passive: false });
-      el.addEventListener('touchend', e => { e.preventDefault(); keys[code] = false; }, { passive: false });
-    }
-    bindTouch('btnGas', 'KeyW');
-    bindTouch('btnBrake', 'Space');
-    bindTouch('btnLeft', 'KeyA');
-    bindTouch('btnRight', 'KeyD');
-
-    let speed = 0;
-    let score = 0;
-    let completed = 0;
-    let heat = 0;
-    let timeLeft = 60;
-
-    function resetCar() {
-      car.position.set(0, 0, 0);
-      car.rotation.y = 0;
-      speed = 0;
-    }
-
-    const hudMission = document.getElementById('missionText');
-    const hudScore = document.getElementById('scoreText');
-    const hudSpeed = document.getElementById('speedText');
-    const hudHeat = document.getElementById('heatText');
-    const hudTimer = document.getElementById('timerText');
-
-    let lastTime = performance.now();
-    function animate(now) {
-      requestAnimationFrame(animate);
-      const dt = Math.min((now - lastTime) / 1000, 0.05);
-      lastTime = now;
-
-      timeLeft = Math.max(0, timeLeft - dt);
-      if (timeLeft === 0) {
-        timeLeft = 60;
-        wpIndex = (wpIndex + 1) % waypoints.length;
-        setWaypoint();
-      }
-
-      const accel = (keys['KeyW'] || keys['ArrowUp'] ? 1 : 0) - (keys['KeyS'] || keys['ArrowDown'] ? 0.75 : 0);
-      const steer = (keys['KeyA'] || keys['ArrowLeft'] ? 1 : 0) - (keys['KeyD'] || keys['ArrowRight'] ? 1 : 0);
-      const braking = keys['Space'];
-
-      speed += accel * 48 * dt;
-      if (braking) speed *= Math.pow(0.05, dt);
-      speed *= Math.pow(0.45, dt);
-      speed = THREE.MathUtils.clamp(speed, -18, 46);
-
-      if (Math.abs(speed) > 0.4) {
-        const dirSign = speed >= 0 ? 1 : -1;
-        car.rotation.y += steer * 2.1 * dirSign * dt;
-      }
-
-      const prevX = car.position.x;
-      const prevZ = car.position.z;
-      car.position.x += Math.sin(car.rotation.y) * speed * dt;
-      car.position.z += Math.cos(car.rotation.y) * speed * dt;
-
-      // Bounds
-      car.position.x = THREE.MathUtils.clamp(car.position.x, -250, 250);
-      car.position.z = THREE.MathUtils.clamp(car.position.z, -250, 250);
-
-      // Building collision
-      for (const c of colliders) {
-        if (Math.abs(car.position.x - c.x) < c.hw && Math.abs(car.position.z - c.z) < c.hd) {
-          car.position.x = prevX;
-          car.position.z = prevZ;
-          speed *= -0.35;
-          heat = Math.min(3, heat + 1);
-          break;
+    for (let bx = -120; bx <= 120; bx += 80) {
+      for (let bz = -120; bz <= 120; bz += 80) {
+        if (Math.abs(bx) < 20 && Math.abs(bz) < 20) continue;
+        for (let k = 0; k < 2; k++) {
+          const h = 10 + Math.random() * 26;
+          const ox = bx + (k === 0 ? -14 : 14);
+          const oz = bz + (Math.random() - 0.5) * 18;
+          const m = new THREE.Mesh(
+            new THREE.BoxGeometry(14, h, 14),
+            new THREE.MeshStandardMaterial({ color: bColors[Math.floor(Math.random() * bColors.length)] })
+          );
+          m.position.set(ox, h / 2, oz);
+          scene.add(m);
+          colliders.push({ x: ox, z: oz, hw: 8.2, hd: 8.2 });
         }
       }
+    }
 
-      // Mission check
-      const dx = car.position.x - beacon.position.x;
-      const dz = car.position.z - beacon.position.z;
-      if (Math.hypot(dx, dz) < 7.5) {
-        completed += 1;
-        score += 250 + Math.round(timeLeft * 5);
-        timeLeft = 60;
-        wpIndex = (wpIndex + 1) % waypoints.length;
-        setWaypoint();
+    // Meskel Square Monument
+    const pillar = new THREE.Mesh(
+      new THREE.BoxGeometry(2.5, 16, 2.5),
+      new THREE.MeshStandardMaterial({ color: 0xfacc15 })
+    );
+    pillar.position.set(0, 8, 0);
+    scene.add(pillar);
+
+    // 2. Classic Blue & White Lada Taxi
+    const lada = new THREE.Group();
+    const ladaBody = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.9, 4.4), new THREE.MeshStandardMaterial({ color: 0x0369a1 }));
+    ladaBody.position.y = 0.85; lada.add(ladaBody);
+    const ladaRoof = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.75, 2.3), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
+    ladaRoof.position.set(0, 1.65, -0.2); lada.add(ladaRoof);
+    const taxiSign = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.3, 0.4), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+    taxiSign.position.set(0, 2.15, 0.1); lada.add(taxiSign);
+    lada.position.set(0, 0, 45);
+    scene.add(lada);
+
+    // 3. Plane (Bole Airport Unlock / Toggle)
+    const plane = new THREE.Group();
+    const fuselage = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 7, 12), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
+    fuselage.rotation.x = Math.PI / 2; plane.add(fuselage);
+    const wing = new THREE.Mesh(new THREE.BoxGeometry(11, 0.25, 2), new THREE.MeshStandardMaterial({ color: 0x16a34a }));
+    plane.add(wing);
+    plane.position.set(210, 1.2, 30);
+    scene.add(plane);
+
+    // 4. Ethiopian Traditional-Clothed NPCs + Rival Gangsters
+    const npcs = [];
+    const outfitColors = [0xfef08a, 0xef4444, 0x22c55e, 0xf8fafc, 0x1e293b];
+    for (let i = 0; i < 18; i++) {
+      const isGang = i >= 12;
+      const npc = new THREE.Mesh(
+        new THREE.CapsuleGeometry ? new THREE.CylinderGeometry(0.45, 0.55, 2.1, 8) : new THREE.CylinderGeometry(0.5, 0.5, 2.1, 8),
+        new THREE.MeshStandardMaterial({ color: isGang ? 0x991b1b : outfitColors[i % outfitColors.length] })
+      );
+      npc.position.set((Math.random() - 0.5) * 260, 1.05, (Math.random() - 0.5) * 260);
+      scene.add(npc);
+      npcs.push({ mesh: npc, isGang, alive: true, dir: Math.random() * Math.PI * 2 });
+    }
+
+    // 5. Story Missions (Easy -> Gangster/Toks -> Airport)
+    const missions = [
+      { title: "ሚሽን 1፡ የፒያሳ መመለሻ (ናቲ)", desc: "ወደ ቢጫው ምልክት ሄደህ ናቲን ተቀበል", x: -80, z: -80, reward: 500, city: "ፒያሳ", wanted: 0 },
+      { title: "ሚሽን 2፡ የመርካቶ ጭነት", desc: "በመርካቶ መስመር እቃ አድርስ", x: -160, z: 0, reward: 900, city: "መርካቶ", wanted: 1 },
+      { title: "ሚሽን 3፡ የሰፈር ግጭት (አቤል)", desc: "የቀይ መብራት ጋንግን በቶክስ መክት (🔫 ተጫን)", x: 0, z: -80, reward: 1600, city: "አራት ኪሎ", wanted: 3 },
+      { title: "ሚሽን 4፡ ቦሌ ኤርፖርት (ሜላት)", desc: "ወደ ኤርፖርት ሄደህ አውሮፕላን ቀይር (✈️)", x: 210, z: 20, reward: 2500, city: "ቦሌ ኤርፖርት", wanted: 4 },
+      { title: "ሚሽን 5፡ የመስቀል አደባባይ ፍልሚያ", desc: "የመጨረሻውን ሚሽን በመስቀል አደባባይ ጨርስ", x: 0, z: 22, reward: 4000, city: "መስቀል አደባባይ", wanted: 5 }
+    ];
+    let missionIdx = 0, money = 0, wantedLevel = 0, flying = false;
+
+    const marker = new THREE.Mesh(
+      new THREE.CylinderGeometry(4.5, 4.5, 26, 16, 1, true),
+      new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.45, side: THREE.DoubleSide })
+    );
+    scene.add(marker);
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg; el.style.display = "block";
+      setTimeout(() => el.style.display = "none", 2600);
+    }
+
+    function syncHUD() {
+      const m = missions[missionIdx];
+      document.getElementById("missionTitle").textContent = m.title;
+      document.getElementById("missionDesc").textContent = m.desc;
+      document.getElementById("moneyLabel").textContent = `💰 ${money} ETB`;
+      document.getElementById("wantedLabel").textContent = "★".repeat(wantedLevel) + "☆".repeat(5 - wantedLevel);
+      marker.position.set(m.x, 13, m.z);
+    }
+    syncHUD();
+
+    // 6. Simple WebAudio Track-Stick Synth (Ethio-scale inspired loops)
+    let audioCtx = null, trackIdx = 0, seqTimer = null;
+    const tracks = [
+      { name: "1 (Masenqo)", notes: [220, 261.63, 293.66, 329.63, 392, 329.63], tempo: 260 },
+      { name: "2 (Washint)",  notes: [293.66, 349.23, 392, 440, 523.25, 440], tempo: 210 },
+      { name: "3 (Kebero)",   notes: [110, 110, 146.83, 130.81, 164.81, 110], tempo: 170 }
+    ];
+    function startTrack() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      clearInterval(seqTimer);
+      let step = 0;
+      const t = tracks[trackIdx];
+      seqTimer = setInterval(() => {
+        if (!audioCtx || audioCtx.state === "suspended") return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = trackIdx === 2 ? "square" : "triangle";
+        osc.frequency.value = t.notes[step % t.notes.length];
+        gain.gain.setValueAtTime(0.035, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.18);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + 0.19);
+        step++;
+      }, t.tempo);
+    }
+
+    // Controls
+    const keys = { up: false, down: false, left: false, right: false };
+    window.addEventListener("keydown", e => {
+      const k = e.key.toLowerCase();
+      if (k === "w" || e.key === "ArrowUp") keys.up = true;
+      if (k === "s" || e.key === "ArrowDown") keys.down = true;
+      if (k === "a" || e.key === "ArrowLeft") keys.left = true;
+      if (k === "d" || e.key === "ArrowRight") keys.right = true;
+      if (k === "f") toggleMode();
+      if (k === " ") fireToks();
+    });
+    window.addEventListener("keyup", e => {
+      const k = e.key.toLowerCase();
+      if (k === "w" || e.key === "ArrowUp") keys.up = false;
+      if (k === "s" || e.key === "ArrowDown") keys.down = false;
+      if (k === "a" || e.key === "ArrowLeft") keys.left = false;
+      if (k === "d" || e.key === "ArrowRight") keys.right = false;
+    });
+    function bindTouch(id, key) {
+      const el = document.getElementById(id);
+      const on = e => { e.preventDefault(); keys[key] = true; startTrack(); };
+      const off = e => { e.preventDefault(); keys[key] = false; };
+      el.addEventListener("touchstart", on); el.addEventListener("touchend", off);
+      el.addEventListener("mousedown", on); el.addEventListener("mouseup", off);
+    }
+    bindTouch("btnUp", "up"); bindTouch("btnDown", "down"); bindTouch("btnLeft", "left"); bindTouch("btnRight", "right");
+
+    function toggleMode() {
+      flying = !flying;
+      if (flying) {
+        plane.position.copy(lada.position);
+        plane.position.y = Math.max(12, lada.position.y + 10);
+        plane.rotation.y = lada.rotation.y;
+        toast("✈️ የአውሮፕላን ሁነታ በርቷል");
+      } else {
+        lada.position.set(plane.position.x, 0, plane.position.z);
+        lada.rotation.y = plane.rotation.y;
+        toast("🚕 የላዳ ታክሲ ሁነታ በርቷል");
+      }
+    }
+
+    function fireToks() {
+      const active = flying ? plane : lada;
+      let hitCount = 0;
+      npcs.forEach(n => {
+        if (!n.alive || !n.isGang) return;
+        if (n.mesh.position.distanceTo(active.position) < 42) {
+          n.alive = false;
+          n.mesh.visible = false;
+          hitCount++;
+        }
+      });
+      if (hitCount > 0) {
+        money += hitCount * 250;
+        wantedLevel = Math.min(5, wantedLevel + 1);
+        toast(`💥 ቶክስ ተሳክቷል! ${hitCount} ጋንግ ወድቋል (+${hitCount * 250} ETB)`);
+        syncHUD();
+      } else {
+        toast("🔫 በአቅራቢያ ጋንግ የለም");
+      }
+    }
+
+    document.getElementById("btnMode").onclick = () => { startTrack(); toggleMode(); };
+    document.getElementById("btnShoot").onclick = () => { startTrack(); fireToks(); };
+    document.getElementById("btnTrack").onclick = () => {
+      trackIdx = (trackIdx + 1) % tracks.length;
+      document.getElementById("btnTrack").textContent = `🎵 ዘፈን ስቴክ: ${tracks[trackIdx].name}`;
+      startTrack();
+    };
+
+    // Loop
+    let speed = 0, angle = Math.PI, altitude = 18;
+    function animate() {
+      requestAnimationFrame(animate);
+      const active = flying ? plane : lada;
+
+      if (keys.up) speed = Math.min(flying ? 1.6 : 0.9, speed + 0.025);
+      else if (keys.down) speed = Math.max(-0.45, speed - 0.025);
+      else speed *= 0.96;
+
+      if (Math.abs(speed) > 0.02) {
+        const dir = speed > 0 ? 1 : -1;
+        if (keys.left) angle += 0.04 * dir;
+        if (keys.right) angle -= 0.04 * dir;
       }
 
-      beacon.rotation.y += 1.5 * dt;
+      const nx = active.position.x + Math.sin(angle) * speed;
+      const nz = active.position.z + Math.cos(angle) * speed;
 
-      // Follow camera
-      const camDist = 13;
-      const camHeight = 6.5;
-      const desiredX = car.position.x - Math.sin(car.rotation.y) * camDist;
-      const desiredZ = car.position.z - Math.cos(car.rotation.y) * camDist;
-      camera.position.lerp(new THREE.Vector3(desiredX, camHeight, desiredZ), 1 - Math.pow(0.001, dt));
-      camera.lookAt(car.position.x, 1.8, car.position.z);
+      let blocked = false;
+      if (!flying) {
+        for (const c of colliders) {
+          if (Math.abs(nx - c.x) < c.hw && Math.abs(nz - c.z) < c.hd) { blocked = true; break; }
+        }
+      }
+      if (!blocked && Math.abs(nx) < 340 && Math.abs(nz) < 340) {
+        active.position.x = nx; active.position.z = nz;
+      } else {
+        speed *= -0.3;
+      }
 
-      // HUD
-      hudSpeed.textContent = `ፍጥነት፡ ${Math.round(Math.abs(speed) * 3.4)} km/h`;
-      hudScore.textContent = `ነጥብ፡ $${score} | የተጠናቀቁ፡ ${completed}`;
-      hudTimer.textContent = `ጊዜ፡ ${Math.ceil(timeLeft)}s`;
-      hudHeat.textContent = heat === 0 ? 'ደረጃ፡ 🟢 ሰላም' : heat === 1 ? 'ደረጃ፡ 🟡 ጥንቃቄ' : 'ደረጃ፡ 🔴 ፍለጋ';
-      hudMission.textContent = `ተልዕኮ፡ ርቀት ${Math.round(Math.hypot(dx, dz))}m ወደ ቢጫው ኢላማ`;
+      if (flying) {
+        if (keys.up) altitude = Math.min(95, altitude + 0.25);
+        if (keys.down) altitude = Math.max(8, altitude - 0.25);
+        plane.position.y += (altitude - plane.position.y) * 0.08;
+        lada.visible = false; plane.visible = true;
+      } else {
+        lada.position.y = 0;
+        lada.visible = true; plane.visible = false;
+      }
+      active.rotation.y = angle;
+
+      // NPC Patrol
+      npcs.forEach(n => {
+        if (!n.alive) return;
+        n.mesh.position.x += Math.sin(n.dir) * 0.06;
+        n.mesh.position.z += Math.cos(n.dir) * 0.06;
+        if (Math.abs(n.mesh.position.x) > 300 || Math.abs(n.mesh.position.z) > 300) n.dir += Math.PI;
+      });
+
+      // Mission Progression
+      const m = missions[missionIdx];
+      marker.rotation.y += 0.03;
+      if (Math.hypot(active.position.x - m.x, active.position.z - m.z) < 12) {
+        money += m.reward;
+        wantedLevel = Math.max(wantedLevel, m.wanted);
+        toast(`✅ ${m.title} ተጠናቋል! +${m.reward} ETB`);
+        missionIdx = (missionIdx + 1) % missions.length;
+        syncHUD();
+      }
+
+      document.getElementById("speedLabel").textContent = `${flying ? "✈️" : "🚗"} ${Math.round(Math.abs(speed) * 150)} km/h`;
+      document.getElementById("cityLabel").textContent = `📍 ${m.city}`;
+
+      const camOff = new THREE.Vector3(0, flying ? 11 : 8, flying ? -24 : -16).applyAxisAngle(new THREE.Vector3(0, 1, 0), angle);
+      camera.position.lerp(active.position.clone().add(camOff), 0.12);
+      camera.lookAt(active.position.x, active.position.y + 1.8, active.position.z);
 
       renderer.render(scene, camera);
     }
-    requestAnimationFrame(animate);
 
-    window.addEventListener('resize', () => {
+    window.addEventListener("resize", () => {
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
+    animate();
   </script>
 </body>
 </html>
